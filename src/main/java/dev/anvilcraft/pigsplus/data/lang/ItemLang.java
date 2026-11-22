@@ -6,6 +6,18 @@ public class ItemLang {
     public static void init(RegistrumLangProvider provider) {
         provider.add("tooltip.anvilcraft_pigsplus.auto_machine", "Performs one operation on a redstone signal, consumes 16 kW");
         provider.add(
+            "tooltip.anvilcraft_pigsplus.anvil_dropper.interval",
+            "Every %s ticks, causes an anvil to strike the block one block below"
+        );
+        provider.add(
+            "tooltip.anvilcraft_pigsplus.anvil_dropper.powered",
+            "Stops while receiving a redstone signal"
+        );
+        provider.add(
+            "tooltip.anvilcraft_pigsplus.sensing_anvil_dropper.no_items",
+            "Stops when the container below has no items"
+        );
+        provider.add(
             "tooltip.anvilcraft_pigsplus.logic_alloy",
             "A next-generation alloy refined through 325 tests. Its structure naturally forms computational units, "
                 + "offering high melting point, low resistance, and excellent biocompatibility."

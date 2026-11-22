@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": {
+      "item": "minecraft:anvil"
+    },
+    "L": {
+      "item": "anvilcraft_pigsplus:logic_alloy_block"
+    },
+    "M": {
+      "item": "anvilcraft:hollow_magnet_block"
+    },
+    "P": {
+      "item": "anvilcraft:processor"
+    },
+    "T": {
+      "item": "anvilcraft:transcendium_ingot"
+    }
+  },
+  "pattern": [
+    "TLT",
+    "PMP",
+    "TAT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "anvilcraft_pigsplus:auto_anvil_dropper"
+  }
+}

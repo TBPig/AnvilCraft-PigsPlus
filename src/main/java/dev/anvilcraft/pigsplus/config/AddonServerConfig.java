@@ -14,6 +14,11 @@ public class AddonServerConfig {
     @BoundedDiscrete(min = 1, max = 80)
     public int autoMachineCooldown = 4;
 
+    // 自动落砧器
+    @Comment("Interval between anvil drops (in ticks)")
+    @BoundedDiscrete(min = 1, max = 1000)
+    public int anvilDropperInterval = 8;
+
     // 便携无线充电器
     @Comment("Maximum energy conversion quantity of portable wireless charger (kW)")
     public int portableWirelessChargerMaxPowerConversion = 1000000000;

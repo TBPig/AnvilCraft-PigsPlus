@@ -3,6 +3,7 @@ package dev.anvilcraft.pigsplus.init;
 import dev.anvilcraft.lib.v2.registrum.util.entry.BlockEntry;
 import dev.anvilcraft.pigsplus.AnvilCraftPigsPlus;
 import dev.anvilcraft.pigsplus.block.AdjustablePowerConverterBlock;
+import dev.anvilcraft.pigsplus.block.AutoAnvilDropperBlock;
 import dev.anvilcraft.pigsplus.block.AutoChickenBlock;
 import dev.anvilcraft.pigsplus.block.AutoJewelCraftingTableBlock;
 import dev.anvilcraft.pigsplus.block.AutoRoyalGrindstoneBlock;
@@ -22,6 +23,7 @@ import dev.anvilcraft.pigsplus.block.PecisionMagneticPivotBlock;
 import dev.anvilcraft.pigsplus.block.PigAnvilBlock;
 import dev.anvilcraft.pigsplus.block.RedstoneConduitBlock;
 import dev.anvilcraft.pigsplus.block.ReverseOverflowChuteBlock;
+import dev.anvilcraft.pigsplus.block.SensingAnvilDropperBlock;
 import dev.anvilcraft.pigsplus.block.SoulboundCampfireBlock;
 import dev.anvilcraft.pigsplus.block.VoidAcidCauldronBlock;
 import dev.anvilcraft.pigsplus.block.VoidCatalystBlock;
@@ -547,6 +549,44 @@ public class AddonBlocks {
             .unlockedBy(AnvilCraftDatagen.hasItem(AddonItems.SPIRITUAL_COMPONENT), AnvilCraftDatagen.has(AddonItems.SPIRITUAL_COMPONENT))
             .save(provider)
         )
+        .register();
+
+    public static final BlockEntry<AutoAnvilDropperBlock> AUTO_ANVIL_DROPPER = REGISTRATE
+        .block("auto_anvil_dropper", AutoAnvilDropperBlock::new)
+        .initialProperties(() -> Blocks.IRON_BLOCK)
+        .properties(p -> p.strength(5.0F, 1200.0F))
+        .blockstate(DataGenUtil::noExtraModelOrState)
+        .simpleItem()
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_IRON_TOOL)
+        .recipe((ctx, provider) ->
+            ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ctx.get())
+                .pattern("TLT")
+                .pattern("PMP")
+                .pattern("TAT")
+                .define('L', AddonBlocks.LOGIC_ALLOY_BLOCK)
+                .define('T', ModItems.TRANSCENDIUM_INGOT)
+                .define('P', ModItems.PROCESSOR)
+                .define('M', ModBlocks.HOLLOW_MAGNET_BLOCK)
+                .define('A', Items.ANVIL)
+                .unlockedBy(AnvilCraftDatagen.hasItem(AddonBlocks.LOGIC_ALLOY_BLOCK), AnvilCraftDatagen.has(AddonBlocks.LOGIC_ALLOY_BLOCK))
+                .save(provider))
+        .register();
+
+    public static final BlockEntry<SensingAnvilDropperBlock> SENSING_ANVIL_DROPPER = REGISTRATE
+        .block("sensing_anvil_dropper", SensingAnvilDropperBlock::new)
+        .initialProperties(() -> Blocks.IRON_BLOCK)
+        .properties(p -> p.strength(5.0F, 1200.0F))
+        .blockstate(DataGenUtil::noExtraModelOrState)
+        .simpleItem()
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_IRON_TOOL)
+        .recipe((ctx, provider) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ctx.get())
+            .requires(AddonBlocks.AUTO_ANVIL_DROPPER)
+            .requires(Items.COMPARATOR)
+            .unlockedBy(
+                AnvilCraftDatagen.hasItem(AddonBlocks.AUTO_ANVIL_DROPPER),
+                AnvilCraftDatagen.has(AddonBlocks.AUTO_ANVIL_DROPPER)
+            )
+            .save(provider))
         .register();
 
     public static final BlockEntry<EchoClusterBlock> ECHO_CLUSTER = REGISTRATE

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "has_content=false,powered=false": {
+      "model": "anvilcraft_pigsplus:block/sensing_anvil_dropper_empty"
+    },
+    "has_content=false,powered=true": {
+      "model": "anvilcraft_pigsplus:block/sensing_anvil_dropper_powered"
+    },
+    "has_content=true,powered=false": {
+      "model": "anvilcraft_pigsplus:block/sensing_anvil_dropper"
+    },
+    "has_content=true,powered=true": {
+      "model": "anvilcraft_pigsplus:block/sensing_anvil_dropper_powered"
+    }
+  }
+}

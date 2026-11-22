@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "anvilcraft_pigsplus:block/sensing_anvil_dropper_top",
+    "side": "anvilcraft_pigsplus:block/sensing_anvil_dropper_side_empty",
+    "bottom": "anvilcraft_pigsplus:block/sensing_anvil_dropper_bottom"
+  }
+}

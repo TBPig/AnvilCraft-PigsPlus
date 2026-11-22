@@ -119,6 +119,8 @@ public final class AddonItemTabContents {
         output.accept(AddonBlocks.WIRELESS_TRANSMITTER);
         output.accept(AddonBlocks.ENCHANTMENT_GENERATOR_BLOCK);
         output.accept(AddonBlocks.ELECTRIC_ENCHANTING_TABLE_BLOCK);
+        output.accept(AddonBlocks.AUTO_ANVIL_DROPPER);
+        output.accept(AddonBlocks.SENSING_ANVIL_DROPPER);
     }
 
     private static void addMaterials(CreativeModeTab.Output output) {
