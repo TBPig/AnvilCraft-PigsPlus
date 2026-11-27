@@ -58,16 +58,20 @@ public class PecisionMagneticPivotBlockEntity extends BlockEntity {
     }
 
     public static void onPistonMoveBlocks(Level level, List<BlockPos> blocks, Direction pushDirection) {
+        if (!pushDirection.getAxis().isHorizontal()) return;
         for (BlockPos pos : blocks) {
             if (!MagnetUtil.hasMagnetism(level, pos.below())) continue;
-            for (int i = 0; i < 4; i++) {
-                Direction dir = Direction.from2DDataValue(i);
-                BlockPos neighborPos = pos.relative(dir);
-                if (!level.getBlockState(neighborPos).is(AddonBlocks.PRECISION_MAGNETIC_PIVOT.get())) continue;
-                if (level.getBlockEntity(neighborPos) instanceof PecisionMagneticPivotBlockEntity be) {
-                    be.onAdjacentMagnetPushed(dir.getOpposite(), pushDirection);
-                }
-            }
+            triggerAdjacentPivots(level, pos, pushDirection);
+            // 移动后的位置也触发
+            triggerAdjacentPivots(level, pos.relative(pushDirection), pushDirection);
+        }
+    }
+
+    private static void triggerAdjacentPivots(Level level, BlockPos magnetPos, Direction pushDirection) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos pivotPos = magnetPos.relative(direction);
+            if (!(level.getBlockEntity(pivotPos) instanceof PecisionMagneticPivotBlockEntity pivot)) continue;
+            pivot.onAdjacentMagnetPushed(direction.getOpposite(), pushDirection);
         }
     }
 

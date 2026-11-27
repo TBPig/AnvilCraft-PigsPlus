@@ -6,8 +6,7 @@
   "mixins": [
     "ChuteBlockMixin",
     "DynamicPowerComponentMixin",
-    "ModItemGroupsAccessor",
-    "PistonStructureResolverMixin"
+    "ModItemGroupsAccessor"
   ],
   "client": [
     "WheelLifecycleEventListenerAccessor"
