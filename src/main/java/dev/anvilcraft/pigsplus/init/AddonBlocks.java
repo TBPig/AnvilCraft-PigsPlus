@@ -246,11 +246,13 @@ public class AddonBlocks {
             .save(provider))
         .register();
 
+    // 基础属性与溢流溜槽保持一致（AnvilCraft 的溜槽派生自末地石 + 金属音效）。
+    // 不能直接 initialProperties(ModBlocks.OVERFLOW_CHUTE)：注册本模组方块时 AnvilCraft 的条目尚未绑定。
     public static final BlockEntry<ReverseOverflowChuteBlock> REVERSE_OVERFLOW_CHUTE = REGISTRATE
         .block("reverse_overflow_chute", ReverseOverflowChuteBlock::new)
         .lang("Reverse Overflow Chute")
-        .initialProperties(() -> Blocks.IRON_BLOCK)
-        .properties(p -> p.noOcclusion().isValidSpawn(Blocks::never))
+        .initialProperties(() -> Blocks.END_STONE)
+        .properties(p -> p.sound(SoundType.METAL).noOcclusion().isValidSpawn(Blocks::never))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item(ChuteBlockItem::new)
         .build()

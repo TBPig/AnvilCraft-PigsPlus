@@ -20,7 +20,8 @@ public class CapabilitiesEventListener {
             AddonBlockEntities.ELECTRIC_ENCHANTING_TABLE.get(),
             AddonBlockEntities.AUTO_JEWEL_CRAFTING_TABLE.get(),
             AddonBlockEntities.AUTO_ROYAL_SMITHING_TABLE.get(),
-            AddonBlockEntities.AUTO_ROYAL_GRINDSTONE.get()
+            AddonBlockEntities.AUTO_ROYAL_GRINDSTONE.get(),
+            AddonBlockEntities.REVERSE_OVERFLOW_CHUTE.get()
         ).forEach(type -> event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 type,
