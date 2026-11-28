@@ -24,7 +24,7 @@ Unabsorbed crops will die, and once they die, they cannot re-ignite automaticall
 
 # Uses
 
-- While burning, grants *Regeneration II* and *Health Boost V* to players within 4 blocks
+- While burning, grants *Regeneration III* to players within 4 blocks
 - Can be paired with a <ref item="minecraft:cauldron"/> to perform the *Soul Vine Growth* recipe, producing materials related to necromancy and biological material science
 - Serves as a campfire to cook food quickly
 

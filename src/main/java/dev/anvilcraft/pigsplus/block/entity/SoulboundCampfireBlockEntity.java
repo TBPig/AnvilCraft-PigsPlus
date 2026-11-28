@@ -229,8 +229,7 @@ public class SoulboundCampfireBlockEntity extends BlockEntity implements Clearab
         }
         List<Player> players = level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(AURA_RADIUS));
         for (Player player : players) {
-            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1, true, true));
-            player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 200, 4, true, true));
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 2, true, true));
         }
     }
 
