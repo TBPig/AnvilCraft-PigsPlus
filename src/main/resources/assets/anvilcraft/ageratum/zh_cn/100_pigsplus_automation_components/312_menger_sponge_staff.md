@@ -8,7 +8,7 @@ items:
 
 # <ref item="anvilcraft_pigsplus:menger_sponge_holy_staff"/>
 
-<recipe id="anvilcraft_pigsplus:smithing/menger_sponge_holy_staff"/>
+<recipe id="anvilcraft_pigsplus:menger_sponge_holy_staff"/>
 
 # 功能
 

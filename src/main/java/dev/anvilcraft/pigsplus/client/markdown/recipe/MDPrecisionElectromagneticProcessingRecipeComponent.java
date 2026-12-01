@@ -35,15 +35,16 @@ public class MDPrecisionElectromagneticProcessingRecipeComponent extends MDBaseA
 
     public MDPrecisionElectromagneticProcessingRecipeComponent(PrecisionElectromagneticProcessingRecipe recipe, boolean enableAlignCenter) {
         super(enableAlignCenter);
-        ingredients = recipe.getInputItems();
-        resultItems = recipe.getResultItems();
-        inputBlockStates = List.of(
+        this.ingredients = recipe.getDisplayInputItems();
+        this.resultItems = recipe.getResultItems();
+        this.inputBlockStates = List.of(
             getInputCauldron(recipe),
             AddonBlocks.PRECISION_MAGNETIC_PIVOT.getDefaultState()
         );
         this.recipe = recipe;
     }
 
+    @Override
     protected BlockState getOutputBlockState() {
         if (resultItems.isEmpty()) {
             return getResultCauldron(recipe);
@@ -56,15 +57,19 @@ public class MDPrecisionElectromagneticProcessingRecipeComponent extends MDBaseA
         super.renderRecipe(context, mouseX, mouseY);
         GuiGraphics graphics = context.graphics();
 
-        if (recipe.isConsumeFluid()) {
+        if (!this.recipe.getCatalysts().isEmpty()) {
+            AgeratumUtil.renderText(graphics, Component.translatable("gui.anvilcraft.category.catalyst"), INFO_X, INFO_Y - 10);
+        }
+
+        if (this.recipe.isConsumeFluid()) {
             Component text = Component.translatable(
                 "gui.anvilcraft_pigsplus.category.consume_fluid",
-                recipe.getHasCauldron().consume(),
-                HasCauldron.getDefaultCauldron(recipe.getHasCauldron().fluid()).getName()
+                this.recipe.getHasCauldron().consume(),
+                HasCauldron.getDefaultCauldron(this.recipe.getHasCauldron().fluid()).getName()
             );
             AgeratumUtil.renderText(graphics, text, INFO_X, INFO_Y);
-        } else if (recipe.isProduceFluid()) {
-            FluidStack transform = getDisplayedElement(recipe.getHasCauldron().transforms());
+        } else if (this.recipe.isProduceFluid()) {
+            FluidStack transform = getDisplayedElement(this.recipe.getHasCauldron().transforms());
             Component text = Component.translatable(
                 "gui.anvilcraft_pigsplus.category.produce_fluid",
                 transform.getAmount(),

@@ -31,16 +31,9 @@ items:
 <row halign="center">
 <recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/circuit_board"/>
 <recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/processor"/>
-</row>
-
-<row halign="center">
 <recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/karakuri_component"/>
 <recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/magnetoelectric_core"/>
-</row>
-
-<row halign="center">
 <recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/magnet"/>
-<recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/precision_magnetic_pivot"/>
 </row>
 
 # <ref item="anvilcraft_pigsplus:universal_redstone_component"/>

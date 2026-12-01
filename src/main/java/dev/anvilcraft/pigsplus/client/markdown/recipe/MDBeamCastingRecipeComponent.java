@@ -36,8 +36,8 @@ public class MDBeamCastingRecipeComponent extends MDBaseAnvilRecipeComponent {
 
     public MDBeamCastingRecipeComponent(BeamCastingRecipe recipe, boolean enableAlignCenter) {
         super(enableAlignCenter);
-        ingredients = recipe.getInputItems();
-        resultItems = recipe.getResultItems();
+        this.ingredients = recipe.getDisplayInputItems();
+        this.resultItems = recipe.getResultItems();
         inputBlockStates = List.of(
             getInputCauldron(recipe),
             AddonBlocks.BEAM_HEAT_CONVERTER.getDefaultState().setValue(BeamHeatConverterBlock.WORKING, true)
@@ -57,6 +57,10 @@ public class MDBeamCastingRecipeComponent extends MDBaseAnvilRecipeComponent {
     protected void renderRecipe(MDRenderContext context, float mouseX, float mouseY) {
         super.renderRecipe(context, mouseX, mouseY);
         GuiGraphics graphics = context.graphics();
+
+        if (!this.recipe.getCatalysts().isEmpty()) {
+            AgeratumUtil.renderText(graphics, Component.translatable("gui.anvilcraft.category.catalyst"), INFO_X, INFO_Y - 10);
+        }
 
         if (this.recipe.isConsumeFluid()) {
             Component text = Component.translatable(

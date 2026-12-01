@@ -36,7 +36,7 @@ items:
 </row>
 
 <row halign="center">
-<recipe id="anvilcraft_pigsplus:soul_vine_growth/hardend_resin"/>
+<recipe id="anvilcraft_pigsplus:soul_vine_growth/hardened_resin"/>
 <recipe id="anvilcraft_pigsplus:soul_vine_growth/slime_ball"/>
 </row>
 

@@ -10,7 +10,7 @@ items:
 
 <item id="anvilcraft_pigsplus:block_breaker"/>
 
-> The <ref item="anvilcraft:block_devourer"/> needed by the <ref item="anvilcraft:block_devourer"/> is far too expensive, and using an anvil together with <ref item="minecraft:stonecutter"/> is too complicated as well, making both hard to use on a large scale. Practical production urgently needs a new way to break blocks.
+> The <ref item="anvilcraft:block_devourer"/> itself is far too expensive, and using an anvil together with <ref item="minecraft:stonecutter"/> is too complicated as well, making both hard to use on a large scale. Practical production urgently needs a new way to break blocks.
 
 # Crafting
 
