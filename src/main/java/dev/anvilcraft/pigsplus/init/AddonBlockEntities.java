@@ -13,7 +13,6 @@ import dev.anvilcraft.pigsplus.block.entity.ExperienceInterfaceBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.MemoryBlockComparatorBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.PecisionMagneticPivotBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.ReverseOverflowChuteBlockEntity;
-import dev.anvilcraft.pigsplus.block.entity.SensingAnvilDropperBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.SoulboundCampfireBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.WirelessTransmitterBlockEntity;
 import dev.anvilcraft.pigsplus.client.renderer.blockentity.AdjustablePowerConverterRenderer;
@@ -28,11 +27,6 @@ public class AddonBlockEntities {
     public static final BlockEntityEntry<AutoAnvilDropperBlockEntity> AUTO_ANVIL_DROPPER =
         REGISTRATE.blockEntity("auto_anvil_dropper", AutoAnvilDropperBlockEntity::new)
             .validBlock(AddonBlocks.AUTO_ANVIL_DROPPER)
-            .register();
-
-    public static final BlockEntityEntry<SensingAnvilDropperBlockEntity> SENSING_ANVIL_DROPPER =
-        REGISTRATE.blockEntity("sensing_anvil_dropper", SensingAnvilDropperBlockEntity::new)
-            .validBlock(AddonBlocks.SENSING_ANVIL_DROPPER)
             .register();
 
     public static final BlockEntityEntry<AutoRoyalSmithingTableBlockEntity> AUTO_ROYAL_SMITHING_TABLE =

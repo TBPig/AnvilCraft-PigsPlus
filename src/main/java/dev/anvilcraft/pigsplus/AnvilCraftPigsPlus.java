@@ -7,6 +7,7 @@ import dev.anvilcraft.lib.v2.registrum.Registrum;
 import dev.anvilcraft.pigsplus.config.AddonServerConfig;
 import dev.anvilcraft.pigsplus.data.ModDatagen;
 import dev.anvilcraft.pigsplus.event.CapabilitiesEventListener;
+import dev.anvilcraft.pigsplus.event.LegacyAnvilDropperMigration;
 import dev.anvilcraft.pigsplus.init.AddonBlockEntities;
 import dev.anvilcraft.pigsplus.init.AddonBlocks;
 import dev.anvilcraft.pigsplus.init.AddonCriterionTriggers;
@@ -53,6 +54,7 @@ public class AnvilCraftPigsPlus {
         AddonMenuTypes.register();
         AddonParticleTypes.register(modEventBus);
         AddonBlockEntities.register();
+        modEventBus.addListener(LegacyAnvilDropperMigration::registerAliases);
         modEventBus.addListener(CapabilitiesEventListener::registerCapabilities);
         AddonRecipeTypes.register(modEventBus);
         AddonMegastructures.register(modEventBus);

@@ -5,7 +5,6 @@
     "anvilcraft_pigsplus:auto_royal_smithing_table",
     "anvilcraft_pigsplus:auto_royal_grindstone",
     "anvilcraft_pigsplus:logic_alloy_block",
-    "anvilcraft_pigsplus:auto_anvil_dropper",
-    "anvilcraft_pigsplus:sensing_anvil_dropper"
+    "anvilcraft_pigsplus:auto_anvil_dropper"
   ]
 }

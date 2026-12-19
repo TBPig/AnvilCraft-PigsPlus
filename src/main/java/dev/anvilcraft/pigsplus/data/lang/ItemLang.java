@@ -7,15 +7,19 @@ public class ItemLang {
         provider.add("tooltip.anvilcraft_pigsplus.auto_machine", "Performs one operation on a redstone signal, consumes 16 kW");
         provider.add(
             "tooltip.anvilcraft_pigsplus.anvil_dropper.interval",
-            "Every %s ticks, causes an anvil to strike the block one block below"
+            "Strikes the block below every %s gt by default"
         );
         provider.add(
             "tooltip.anvilcraft_pigsplus.anvil_dropper.powered",
             "Stops while receiving a redstone signal"
         );
         provider.add(
-            "tooltip.anvilcraft_pigsplus.sensing_anvil_dropper.no_items",
-            "Stops when the container below has no items"
+            "tooltip.anvilcraft_pigsplus.anvil_dropper.detection",
+            "Can pause when the container below is empty"
+        );
+        provider.add(
+            "tooltip.anvilcraft_pigsplus.anvil_dropper.air_gap",
+            "Leave at most one air block between the dropper and its target"
         );
         provider.add(
             "tooltip.anvilcraft_pigsplus.logic_alloy",

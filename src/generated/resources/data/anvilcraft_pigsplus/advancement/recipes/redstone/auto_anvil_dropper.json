@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_logic_alloy_block": {
+    "has_karakuri_component": {
       "conditions": {
         "items": [
           {
-            "items": "anvilcraft_pigsplus:logic_alloy_block"
+            "items": "anvilcraft_pigsplus:karakuri_component"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_logic_alloy_block"
+      "has_karakuri_component"
     ]
   ],
   "rewards": {

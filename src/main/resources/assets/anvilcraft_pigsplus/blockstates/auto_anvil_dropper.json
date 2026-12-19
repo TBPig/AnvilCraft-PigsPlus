@@ -1,6 +1,9 @@
 {
   "variants": {
-    "powered=false": {
+    "has_content=false,powered=false": {
+      "model": "anvilcraft_pigsplus:block/auto_anvil_dropper_empty"
+    },
+    "has_content=true,powered=false": {
       "model": "anvilcraft_pigsplus:block/auto_anvil_dropper"
     },
     "powered=true": {

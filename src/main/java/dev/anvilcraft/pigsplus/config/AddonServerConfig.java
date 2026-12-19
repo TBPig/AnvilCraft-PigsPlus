@@ -15,8 +15,8 @@ public class AddonServerConfig {
     public int autoMachineCooldown = 4;
 
     // 自动落砧器
-    @Comment("Interval between anvil drops (in ticks)")
-    @BoundedDiscrete(min = 1, max = 1000)
+    @Comment("Default interval between anvil drops (in ticks)")
+    @BoundedDiscrete(min = 1, max = 24000)
     public int anvilDropperInterval = 8;
 
     // 便携无线充电器
