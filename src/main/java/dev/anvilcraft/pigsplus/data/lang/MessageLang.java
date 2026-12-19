@@ -5,11 +5,6 @@ import dev.anvilcraft.lib.v2.registrum.providers.RegistrumLangProvider;
 public class MessageLang {
     public static void init(RegistrumLangProvider provider) {
         provider.add(
-            "block.anvilcraft_pigsplus.enchanted_generator.placement_too_close_to_another",
-            "Too close to another enchanted generator"
-        );
-
-        provider.add(
             "block.anvilcraft_pigsplus.memory_block_comparator.structure_too_large",
             "Saved structure is larger than 1x1x1, cannot load into memory block comparator"
         );

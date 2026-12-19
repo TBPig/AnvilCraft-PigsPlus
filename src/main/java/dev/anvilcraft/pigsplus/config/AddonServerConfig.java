@@ -99,29 +99,4 @@ public class AddonServerConfig {
         public int power = 128;
     }
 
-    // 附魔发电机
-    @CollapsibleObject
-    public EnchantedGenerator enchantedGenerator = new EnchantedGenerator();
-
-    public static class EnchantedGenerator {
-        @Comment("Maximum power for Overclocking Enchanted Generator")
-        @BoundedDiscrete(min = 0, max = 128000000)
-        public int maxOverclockingPower = 32768;
-
-        @Comment("Maximum power for Common Enchanted Generator")
-        @BoundedDiscrete(min = 0, max = 128000000)
-        public int maxCommonPower = 1024;
-
-        @Comment("Power per enchantment's level")
-        @BoundedDiscrete(min = 1, max = 1000000)
-        public int powerPerLevel = 2;
-
-        @Comment("Overclocking amplification")
-        @BoundedDiscrete(min = 1, max = 100)
-        public int overclockingAmplification = 8;
-
-        @Comment("Minimum consume enchanted book cooldown")
-        @BoundedDiscrete(min = 1, max = 1000)
-        public int minConsumeCooldown = 10;
-    }
 }

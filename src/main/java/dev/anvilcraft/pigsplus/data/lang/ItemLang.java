@@ -50,10 +50,6 @@ public class ItemLang {
         );
         provider.add("tooltip.anvilcraft_pigsplus.grid_adapter.power", "Conversion: %s kW / max %s");
         provider.add("tooltip.anvilcraft_pigsplus.grid_adapter.configure", "Right-click to configure conversion");
-        provider.add(
-            "tooltip.anvilcraft_pigsplus.enchanted_generator.moved",
-            "This block has been moved to Anvilcraft: Extra Power. Please stop using it."
-        );
         provider.add("tooltip.anvilcraft_pigsplus.wireless_transmitter.pos_set", "Will transmit to %s");
         provider.add(
             "tooltip.anvilcraft_pigsplus.wireless_transmitter.use",

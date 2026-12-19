@@ -15,7 +15,6 @@ import dev.anvilcraft.pigsplus.block.BuddingEchoShardBlock;
 import dev.anvilcraft.pigsplus.block.ChainSmithingTableBlock;
 import dev.anvilcraft.pigsplus.block.EchoClusterBlock;
 import dev.anvilcraft.pigsplus.block.ElectricEnchantingTableBlock;
-import dev.anvilcraft.pigsplus.block.EnchantedGeneratorBlock;
 import dev.anvilcraft.pigsplus.block.ExperienceInterfaceBlock;
 import dev.anvilcraft.pigsplus.block.FakeMengerSpongeBlock;
 import dev.anvilcraft.pigsplus.block.MemoryBlockComparatorBlock;
@@ -511,16 +510,6 @@ public class AddonBlocks {
         .build()
         .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, AddonItems.CHAOTIC_RAW_ORE.get())))
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.ORES, Tags.Blocks.ORES_IN_GROUND_DEEPSLATE)
-        .register();
-
-    public static final BlockEntry<EnchantedGeneratorBlock> ENCHANTMENT_GENERATOR_BLOCK = REGISTRATE
-        .block("enchanted_generator", EnchantedGeneratorBlock::new)
-        .lang("Enchantment Generator")
-        .initialProperties(() -> Blocks.IRON_BLOCK)
-        .properties(p -> p.lightLevel(state -> 9).strength(5.0f, 1200f).noOcclusion().emissiveRendering(ModBlocks::always))
-        .blockstate(DataGenUtil::noExtraModelOrState)
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE)
-        .simpleItem()
         .register();
 
     public static final BlockEntry<ElectricEnchantingTableBlock> ELECTRIC_ENCHANTING_TABLE_BLOCK = REGISTRATE

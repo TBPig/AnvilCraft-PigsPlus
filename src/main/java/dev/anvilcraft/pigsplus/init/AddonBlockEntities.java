@@ -8,7 +8,6 @@ import dev.anvilcraft.pigsplus.block.entity.AutoRoyalGrindstoneBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.AutoRoyalSmithingTableBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.BeamHeatConverterBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.ElectricEnchantingTableBlockEntity;
-import dev.anvilcraft.pigsplus.block.entity.EnchantedGeneratorBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.ExperienceInterfaceBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.MemoryBlockComparatorBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.PecisionMagneticPivotBlockEntity;
@@ -17,7 +16,6 @@ import dev.anvilcraft.pigsplus.block.entity.SoulboundCampfireBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.WirelessTransmitterBlockEntity;
 import dev.anvilcraft.pigsplus.client.renderer.blockentity.AdjustablePowerConverterRenderer;
 import dev.anvilcraft.pigsplus.client.renderer.blockentity.ElectricEnchantingTableRenderer;
-import dev.anvilcraft.pigsplus.client.renderer.blockentity.EnchantedGeneratorRenderer;
 import dev.anvilcraft.pigsplus.client.renderer.blockentity.SoulboundCampfireRenderer;
 import dev.dubhe.anvilcraft.client.renderer.blockentity.LaserBlockRenderer;
 
@@ -42,12 +40,6 @@ public class AddonBlockEntities {
     public static final BlockEntityEntry<AutoJewelCraftingTableBlockEntity> AUTO_JEWEL_CRAFTING_TABLE =
         REGISTRATE.blockEntity("auto_jewel_crafting_table", AutoJewelCraftingTableBlockEntity::new)
             .validBlock(AddonBlocks.AUTO_JEWEL_CRAFTING_TABLE_BLOCK)
-            .register();
-
-    public static final BlockEntityEntry<EnchantedGeneratorBlockEntity> ENCHANTMENT_GENERATOR =
-        REGISTRATE.blockEntity("enchanted_generator", EnchantedGeneratorBlockEntity::createBlockEntity)
-            .validBlock(AddonBlocks.ENCHANTMENT_GENERATOR_BLOCK)
-            .renderer(() -> EnchantedGeneratorRenderer::new)
             .register();
 
     public static final BlockEntityEntry<ElectricEnchantingTableBlockEntity> ELECTRIC_ENCHANTING_TABLE =
