@@ -27,7 +27,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -35,9 +34,7 @@ import java.util.List;
 
 @Getter
 public class AutoJewelCraftingTableBlockEntity extends AutoMachineBlockEntity {
-    @Getter
     private ItemStack resultStack = ItemStack.EMPTY;
-    @Getter
     private @Nullable JewelCraftingRecipe resultRecipe = null;
 
     public AutoJewelCraftingTableBlockEntity(BlockEntityType<? extends BlockEntity> type, BlockPos pos, BlockState state) {
@@ -49,91 +46,78 @@ public class AutoJewelCraftingTableBlockEntity extends AutoMachineBlockEntity {
         return new ItemStacksResourceHandler(size) {
 
             @Override
-            public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-                if (mayPlace(index, resource.toStack(amount))) {
-                    return super.insert(index, resource, amount, transaction);
-                } else {
-                    return 0;
-                }
-            }
-
-            public boolean mayPlace(int slot, ItemStack stack) {
-                // slot 0 是源物品槽位
-                if (slot == 0) {
-                    return RecipesRecord.getRecipes(level).byType(ModRecipeTypes.JEWEL_CRAFTING.get()).stream().anyMatch(holder -> holder.value().source().test(stack));
-                }
-                if (resultRecipe != null) {
-                    int idx = slot - 1;
-                    var mergedIngredients = resultRecipe.ingredients();
-                    if (idx < mergedIngredients.size()) {
-                        var entry = mergedIngredients.get(idx);
-                        return entry.test(stack);
-                    }
-                }
-                return false;
+            public boolean isValid(int index, ItemResource resource) {
+                if (resource.isEmpty()) return false;
+                ItemResource source = index == 0 ? resource : this.getResource(0);
+                JewelCraftingRecipe recipe = AutoJewelCraftingTableBlockEntity.this.findRecipe(source);
+                if (recipe == null) return false;
+                if (index == 0) return true;
+                var ingredients = recipe.mergedIngredients();
+                return index <= ingredients.size() && ingredients.get(index - 1).getKey().test(resource.toStack());
             }
 
             @Override
             protected void onContentsChanged(int slot, ItemStack stack) {
-                calcResult();
-                setChanged();
+                AutoJewelCraftingTableBlockEntity.this.calcResult();
+                AutoJewelCraftingTableBlockEntity.this.setChanged();
             }
         };
     }
 
     public void onContentChanged() {
-        calcResult();
+        this.calcResult();
+    }
+
+    private @Nullable JewelCraftingRecipe findRecipe(ItemResource source) {
+        if (this.level == null || source.isEmpty()) return null;
+        return RecipesRecord.getRecipes(this.level).byType(ModRecipeTypes.JEWEL_CRAFTING.get()).stream()
+            .map(RecipeHolder::value)
+            .filter(recipe -> recipe.result().is(source.getItem()))
+            .findFirst()
+            .orElse(null);
     }
 
     private void calcResult() {
-        resultStack = ItemStack.EMPTY;
-        resultRecipe = null;
-        if (level == null) return;
-
-        ItemStack mainStack = itemHandler.getResource(0).toStack(itemHandler.getAmountAsInt(0));
-        if (mainStack.isEmpty()) return;
-
-        RecipeHolder<JewelCraftingRecipe> recipeHolder = RecipesRecord.getRecipes(level).byType(ModRecipeTypes.JEWEL_CRAFTING.get()).stream().filter(holder -> holder.value().source().test(mainStack)).findFirst().orElse(null);
-        if (recipeHolder == null) return;
-
-        resultRecipe = recipeHolder.value();
+        this.resultStack = ItemStack.EMPTY;
+        ItemResource source = this.itemHandler.getResource(0);
+        this.resultRecipe = this.findRecipe(source);
+        if (this.level == null || this.resultRecipe == null) return;
+        var ingredients = this.resultRecipe.mergedIngredients();
         List<ItemStack> materialStack = new ArrayList<>(4);
-        for (int i = 0; i < 4; i++) {
-            materialStack.add(itemHandler.getResource(i + 1).toStack(itemHandler.getAmountAsInt(i + 1)));
+        for (int i = 0; i < ingredients.size(); i++) {
+            var entry = ingredients.get(i);
+            ItemStack stack = this.itemHandler.getResource(i + 1).toStack(this.itemHandler.getAmountAsInt(i + 1));
+            if (!entry.getKey().test(stack) || stack.getCount() < entry.getIntValue()) return;
+            materialStack.add(stack);
         }
-        var input = new JewelCraftingRecipe.Input(mainStack, materialStack);
-        if (!resultRecipe.matches(input, level)) return;
-//        if (!resultRecipe.isSpecial() && level.getGameRules().getBoolean(GameRules.RULE_LIMITED_CRAFTING)) return;
-        ItemStack result = resultRecipe.assemble(input);
-        if (!result.isItemEnabled(level.enabledFeatures())) return;
-
-        resultStack = result.copy();
-        ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-        enchantments.set(level.registryAccess().holderOrThrow(Enchantments.VANISHING_CURSE), 1);
-        resultStack.set(DataComponents.ENCHANTMENTS, enchantments.toImmutable());
+        var input = new JewelCraftingRecipe.Input(source.toStack(), materialStack);
+        if (!this.resultRecipe.matches(input, this.level)) return;
+        ItemStack result = this.resultRecipe.assemble(input);
+        if (!result.isItemEnabled(this.level.enabledFeatures())) return;
+        if (this.resultRecipe.hasVanishingCurse()) {
+            ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(result.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
+            enchantments.set(this.level.registryAccess().holderOrThrow(Enchantments.VANISHING_CURSE), 1);
+            result.set(DataComponents.ENCHANTMENTS, enchantments.toImmutable());
+        }
+        this.resultStack = result;
     }
 
     @Override
     protected boolean work(Level level) {
-        if (getGrid() == null || !getGrid().isWorking()) return false;
-
-        calcResult();
-        if (resultStack.isEmpty() || resultRecipe == null) return false;
-        if (!exportItem(resultStack)) return false;
-
-        // 消耗输入物品
-        JewelCraftingRecipe recipe = this.resultRecipe;
-        for (int i = 0; i < recipe.ingredients().size(); i++) {
-            int idx = i + 1;
-            if (!itemHandler.getResource(idx).isEmpty()) {
-                try (Transaction root = Transaction.openRoot()) {
-                    itemHandler.extract(idx, itemHandler.getResource(idx), itemHandler.getAmountAsInt(idx), root);
-                    root.commit();
-                }
+        if (this.getGrid() == null || !this.getGrid().isWorking()) return false;
+        this.calcResult();
+        if (this.resultStack.isEmpty() || this.resultRecipe == null) return false;
+        var ingredients = this.resultRecipe.mergedIngredients();
+        if (!this.exportItem(this.resultStack.copy())) return false;
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (int i = 0; i < ingredients.size(); i++) {
+                int slot = i + 1;
+                this.itemHandler.extract(slot, this.itemHandler.getResource(slot), ingredients.get(i).getIntValue(), transaction);
             }
+            transaction.commit();
         }
 
-        level.updateNeighborsAt(getBlockPos(), AddonBlocks.AUTO_JEWEL_CRAFTING_TABLE_BLOCK.get());
+        level.updateNeighborsAt(this.getBlockPos(), AddonBlocks.AUTO_JEWEL_CRAFTING_TABLE_BLOCK.get());
         return true;
     }
 

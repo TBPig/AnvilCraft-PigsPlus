@@ -2,23 +2,22 @@ package dev.anvilcraft.pigsplus.client.gui.screen;
 
 import dev.anvilcraft.pigsplus.AnvilCraftPigsPlus;
 import dev.anvilcraft.pigsplus.inventory.ChainSmithingMenu;
+import dev.dubhe.anvilcraft.client.gui.screen.AdjacentSmithingScreen;
 import dev.dubhe.anvilcraft.constant.Constant;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
-import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SmithingTemplateItem;
 
 import java.util.List;
 import java.util.Optional;
 
-public class ChainSmithingScreen extends ItemCombinerScreen<ChainSmithingMenu> {
+public class ChainSmithingScreen extends AdjacentSmithingScreen<ChainSmithingMenu> {
     private static final Identifier SMITHING_LOCATION =
         AnvilCraftPigsPlus.of("textures/gui/container/background/chain_smithing_table.png");
     private static final Identifier EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM =
@@ -30,12 +29,14 @@ public class ChainSmithingScreen extends ItemCombinerScreen<ChainSmithingMenu> {
     private static final Component ERROR_TOOLTIP = Component.translatable("container.upgrade.error_tooltip");
     private static final List<Identifier> EMPTY_SLOT_SMITHING_TEMPLATES =
         List.of(EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM, EMPTY_SLOT_SMITHING_TEMPLATE_NETHERITE_UPGRADE);
-    private final CyclingSlotBackground templateIcon0 = new CyclingSlotBackground(0);
-    private final CyclingSlotBackground templateIcon1 = new CyclingSlotBackground(1);
-    private final CyclingSlotBackground templateIcon2 = new CyclingSlotBackground(2);
-    private final CyclingSlotBackground templateIcon3 = new CyclingSlotBackground(3);
+    private final List<CyclingSlotBackground> templateIcons = List.of(
+        new CyclingSlotBackground(0),
+        new CyclingSlotBackground(1),
+        new CyclingSlotBackground(2),
+        new CyclingSlotBackground(3)
+    );
     private final CyclingSlotBackground baseIcon = new CyclingSlotBackground(4);
-    private final List<CyclingSlotBackground> addtionalIcons = List.of(
+    private final List<CyclingSlotBackground> additionalIcons = List.of(
         new CyclingSlotBackground(5),
         new CyclingSlotBackground(6),
         new CyclingSlotBackground(7),
@@ -65,24 +66,26 @@ public class ChainSmithingScreen extends ItemCombinerScreen<ChainSmithingMenu> {
     @Override
     public void containerTick() {
         super.containerTick();
-        Optional<SmithingTemplateItem> optional = this.getTemplateItem(0);
-        this.templateIcon0.tick(EMPTY_SLOT_SMITHING_TEMPLATES);
-        this.templateIcon1.tick(EMPTY_SLOT_SMITHING_TEMPLATES);
-        this.templateIcon2.tick(EMPTY_SLOT_SMITHING_TEMPLATES);
-        this.templateIcon3.tick(EMPTY_SLOT_SMITHING_TEMPLATES);
-        this.baseIcon.tick(
-            optional.map(SmithingTemplateItem::getBaseSlotEmptyIcons).orElse(List.of()));
-        for (int i = 0; i < addtionalIcons.size(); i++) {
-            this.addtionalIcons.get(i).tick(getTemplateItem(i).map(SmithingTemplateItem::getAdditionalSlotEmptyIcons).orElse(List.of()));
+        Optional<SmithingTemplateItem> firstTemplate = this.getTemplateItem();
+        this.templateIcons.forEach(icon -> icon.tick(EMPTY_SLOT_SMITHING_TEMPLATES));
+        this.baseIcon.tick(firstTemplate.map(SmithingTemplateItem::getBaseSlotEmptyIcons).orElse(List.of()));
+        for (int i = 0; i < ChainSmithingMenu.MAX; i++) {
+            this.additionalIcons.get(i).tick(this.getTemplateItem(i).or(() -> firstTemplate)
+                .map(SmithingTemplateItem::getAdditionalSlotEmptyIcons).orElse(List.of()));
         }
     }
 
+    private Optional<SmithingTemplateItem> getTemplateItem() {
+        for (int i = 0; i < ChainSmithingMenu.MAX; i++) {
+            Optional<SmithingTemplateItem> template = this.getTemplateItem(i);
+            if (template.isPresent()) return template;
+        }
+        return Optional.empty();
+    }
+
     private Optional<SmithingTemplateItem> getTemplateItem(int i) {
-        Item item;
-        // 检查前四个模板槽位
         ItemStack itemStack = this.menu.getSlot(i).getItem();
-        if (!itemStack.isEmpty() && (item = itemStack.getItem()) instanceof SmithingTemplateItem) {
-            SmithingTemplateItem smithingTemplateItem = (SmithingTemplateItem) item;
+        if (!itemStack.isEmpty() && itemStack.getItem() instanceof SmithingTemplateItem smithingTemplateItem) {
             return Optional.of(smithingTemplateItem);
         }
         return Optional.empty();
@@ -97,12 +100,9 @@ public class ChainSmithingScreen extends ItemCombinerScreen<ChainSmithingMenu> {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractBackground(graphics, mouseX, mouseY, a);
-        this.templateIcon0.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.templateIcon1.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.templateIcon2.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.templateIcon3.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
+        this.templateIcons.forEach(icon -> icon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos));
         this.baseIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.addtionalIcons.forEach(icon -> icon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos));
+        this.additionalIcons.forEach(icon -> icon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos));
     }
 
     @Override
@@ -117,33 +117,15 @@ public class ChainSmithingScreen extends ItemCombinerScreen<ChainSmithingMenu> {
         if (this.hasRecipeError() && this.isHovering(131, 38, 16, 16, mouseX, mouseY)) {
             optional = Optional.of(ERROR_TOOLTIP);
         }
-        if (this.hoveredSlot != null) {
-            ItemStack itemStack = ItemStack.EMPTY;
-            // 获取第一个非空模板槽位的物品
-            for (int i = 0; i < 4; i++) {
-                ItemStack stack = this.menu.getSlot(i).getItem();
-                if (!stack.isEmpty()) {
-                    itemStack = stack;
-                    break;
-                }
-            }
-
-            ItemStack itemStack2 = this.hoveredSlot.getItem();
-            if (itemStack.isEmpty()) {
-                if (this.hoveredSlot.index < 4) { // 模板槽位
-                    optional = Optional.of(MISSING_TEMPLATE_TOOLTIP);
-                }
-            } else {
-                Item item = itemStack.getItem();
-                if (item instanceof SmithingTemplateItem smithingTemplateItem) {
-                    if (itemStack2.isEmpty()) {
-                        if (this.hoveredSlot.index == 4) { // 基础物品槽位
-                            optional = Optional.of(smithingTemplateItem.getBaseSlotDescription());
-                        } else if (this.hoveredSlot.index >= 5 && this.hoveredSlot.index <= 8) { // 材料槽位
-                            optional = Optional.of(smithingTemplateItem.getAdditionSlotDescription());
-                        }
-                    }
-                }
+        if (this.hoveredSlot != null && !this.hoveredSlot.hasItem()) {
+            int index = this.hoveredSlot.index;
+            if (index < ChainSmithingMenu.MAX) {
+                optional = Optional.of(MISSING_TEMPLATE_TOOLTIP);
+            } else if (index == 4) {
+                optional = this.getTemplateItem().map(SmithingTemplateItem::getBaseSlotDescription);
+            } else if (index >= 5 && index <= 8) {
+                optional = this.getTemplateItem(index - 5).or(this::getTemplateItem)
+                    .map(SmithingTemplateItem::getAdditionSlotDescription);
             }
         }
         optional.ifPresent(component -> graphics.setTooltipForNextFrame(
@@ -155,6 +137,13 @@ public class ChainSmithingScreen extends ItemCombinerScreen<ChainSmithingMenu> {
     }
 
     private boolean hasRecipeError() {
-        return ChainSmithingMenu.hasRecipeError(this.menu);
+        if (!this.menu.getSlot(4).hasItem() || this.menu.getSlot(this.menu.getResultSlot()).hasItem()) return false;
+        boolean hasTemplate = false;
+        boolean hasAddition = false;
+        for (int i = 0; i < ChainSmithingMenu.MAX; i++) {
+            hasTemplate |= this.menu.getSlot(i).hasItem();
+            hasAddition |= this.menu.getSlot(i + 5).hasItem();
+        }
+        return hasAddition && (hasTemplate || !this.menu.getAdjacentTemplates().isEmpty());
     }
 }

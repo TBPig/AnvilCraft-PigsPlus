@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "anvilcraft_pigsplus:menger_sponge_staff",
+    "B": "anvilcraft:transcendium_nugget"
+  },
+  "pattern": [
+    "BBB",
+    "BAB",
+    "BBB"
+  ],
+  "result": {
+    "id": "anvilcraft_pigsplus:menger_sponge_holy_staff"
+  }
+}

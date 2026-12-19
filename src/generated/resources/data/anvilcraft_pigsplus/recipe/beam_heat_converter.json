@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "A": "anvilcraft_pigsplus:karakuri_component",
+    "C": "#c:storage_blocks/tungsten",
+    "P": "anvilcraft:processor",
+    "R": "anvilcraft:laser_receiver"
+  },
+  "pattern": [
+    " A ",
+    "CRC",
+    "CPC"
+  ],
+  "result": {
+    "id": "anvilcraft_pigsplus:beam_heat_converter"
+  }
+}

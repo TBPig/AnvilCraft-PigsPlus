@@ -27,6 +27,7 @@ neoForge {
         }
 
         configureEach {
+            gameDirectory = project.file("runs/${libs.versions.minecraft.get()}/${name}")
             if (isJbr) {
                 jvmArgument "-XX:+AllowEnhancedClassRedefinition"
             }

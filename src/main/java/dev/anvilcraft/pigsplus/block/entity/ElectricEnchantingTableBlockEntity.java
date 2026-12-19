@@ -1,23 +1,27 @@
 package dev.anvilcraft.pigsplus.block.entity;
 
 import dev.anvilcraft.pigsplus.block.ElectricEnchantingTableBlock;
-import dev.anvilcraft.pigsplus.init.AddonParticleTypes;
 import dev.anvilcraft.pigsplus.util.ChiseledBookShelfUtil;
 import dev.anvilcraft.pigsplus.util.ExpUtil;
+import dev.anvilcraft.pigsplus.util.FluidUtil;
+import dev.anvilcraft.pigsplus.util.ParticleUtil;
 import dev.dubhe.anvilcraft.AnvilCraft;
-import dev.dubhe.anvilcraft.api.IHasDisplayItem;
 import dev.dubhe.anvilcraft.api.itemhandler.FilteredItemStackHandler;
 import dev.dubhe.anvilcraft.api.itemhandler.IItemResourceHandlerHolder;
 import dev.dubhe.anvilcraft.api.power.IPowerConsumer;
 import dev.dubhe.anvilcraft.api.power.PowerGrid;
 import dev.dubhe.anvilcraft.block.entity.IFilterBlockEntity;
-import dev.dubhe.anvilcraft.init.block.ModFluids;
-import dev.dubhe.anvilcraft.network.UpdateDisplayItemPacket;
+import dev.dubhe.anvilcraft.init.block.ModFluidTags;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -35,14 +39,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Redstone;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,8 +53,7 @@ import java.util.Map;
 import static dev.anvilcraft.pigsplus.AnvilCraftPigsPlus.CONFIG;
 
 public class ElectricEnchantingTableBlockEntity extends BlockEntity
-    implements IPowerConsumer, IFilterBlockEntity, IItemResourceHandlerHolder, IHasDisplayItem {
-    public static final double PARTICLE_SPEED = 0.06;
+    implements IPowerConsumer, IFilterBlockEntity, IItemResourceHandlerHolder {
     public Map<Holder<Enchantment>, Integer> enchantments = new HashMap<>();
     @Getter
     private int needXpLiquid = 0;
@@ -64,46 +66,27 @@ public class ElectricEnchantingTableBlockEntity extends BlockEntity
     private final FilteredItemStackHandler itemHandler = new FilteredItemStackHandler(3) {
 
         @Override
-        public int insert(ItemResource resource, int amount, TransactionContext transaction) {
-            return this.insert(0, resource, amount, transaction);
+        public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            if (slot != 0 || !this.getResource(0).isEmpty()) return 0;
+            return super.insert(slot, resource, Math.min(amount, 1), transaction);
         }
 
         @Override
-        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            if (index != 0) return 0;
-            if (this.getAmountAsInt(0) > 0) return 0;
-            return super.insert(index, resource, 1, transaction);
+        public boolean isValid(int slot, ItemResource resource) {
+            return slot == 0 && EnchantmentHelper.canStoreEnchantments(resource.toStack());
         }
 
         @Override
-        public boolean isValid(int index, ItemResource resource) {
-            return EnchantmentHelper.canStoreEnchantments(resource.toStack());
+        public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            return slot == 2 ? super.extract(slot, resource, amount, transaction) : 0;
         }
 
         @Override
-        public int extract(ItemResource resource, int amount, TransactionContext transaction) {
-            return this.extract(2, resource, amount, transaction);
+        protected void onContentsChanged(int slot, ItemStack previousContents) {
+            super.onContentsChanged(slot, previousContents);
+            ElectricEnchantingTableBlockEntity.this.syncContents();
         }
-
-        @Override
-        public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            if (index != 2) return 0;
-            return super.extract(2, resource, amount, transaction);
-        }
-
-        @Override
-        protected void onContentsChanged(int index, ItemStack previousContents) {
-            super.onContentsChanged(index, previousContents);
-            if (level != null && !level.isClientSide()) {
-                setChanged();
-                updateDisplayItemStack();
-                level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_ALL);
-            }
-        }
-
     };
-    @Getter
-    private ItemStack displayItemStack = ItemStack.EMPTY;
 
     @Getter
     @Setter
@@ -116,23 +99,49 @@ public class ElectricEnchantingTableBlockEntity extends BlockEntity
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        itemHandler.serialize(output.child("Depository"));
+        this.itemHandler.serialize(output.child("Depository"));
         output.putDouble("decreaseRate", this.decreaseRate);
+        output.putInt("needXpLiquid", this.needXpLiquid);
         output.putInt("absorbedXpLiquid", this.absorbedXpLiquid);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        itemHandler.deserialize(input.childOrEmpty("Depository"));
+        this.itemHandler.deserialize(input.childOrEmpty("Depository"));
         this.decreaseRate = input.getDoubleOr("decreaseRate", 1);
+        this.needXpLiquid = input.getIntOr("needXpLiquid", 0);
         this.absorbedXpLiquid = input.getIntOr("absorbedXpLiquid", 0);
+    }
+
+    private void syncContents() {
+        if (!(this.level instanceof ServerLevel server)) return;
+        this.setChanged();
+        server.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_ALL);
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (this.level instanceof ServerLevel server) {
+            Containers.dropContents(server, pos, this.itemHandler.getStacks());
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        return this.saveWithoutMetadata(provider);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
     public void gridTick() {
-        if (level == null || level.isClientSide()) return;
-        this.decreaseRate = calcPowerRate();
+        if (this.level == null || this.level.isClientSide()) return;
+        this.decreaseRate = this.calcDecreaseRate();
     }
 
     /**
@@ -141,13 +150,21 @@ public class ElectricEnchantingTableBlockEntity extends BlockEntity
     public void tick(Level level1, BlockPos blockPos) {
         this.flushState(level1, blockPos);
         if (!(level1 instanceof ServerLevel serverLevel)) return;
-        if (grid == null || !grid.isWorking()) return;
+        if (this.grid == null || !this.grid.isWorking()) return;
         if (level1.getBlockState(blockPos).getValue(ElectricEnchantingTableBlock.POWERED)) return;
 
-        tryInput();
-        tryEnchant(serverLevel);
-        tryFinish(serverLevel);
-        tryOutput();
+        if (!this.itemHandler.getResource(0).isEmpty() && this.itemHandler.getResource(1).isEmpty()) {
+            this.input();
+        }
+
+        if (this.isEnchanting() && !this.itemHandler.getResource(1).isEmpty()) {
+            this.absorbXP(serverLevel);
+            this.tryEnchant(serverLevel);
+        }
+
+        if (!this.isEnchanting() && !this.itemHandler.getResource(1).isEmpty() && this.itemHandler.getResource(2).isEmpty()) {
+            this.output();
+        }
 
         int signal = this.getAnalogRedstoneSignal();
         if (this.signalCache != signal) {
@@ -156,34 +173,81 @@ public class ElectricEnchantingTableBlockEntity extends BlockEntity
         }
     }
 
-    protected void tryInput() {
-        if (!itemHandler.getResource(1).isEmpty()) return;
-        ItemResource resource = itemHandler.getResource(0);
-        if (resource.isEmpty()) return;
-
-        itemHandler.set(0, ItemResource.EMPTY, 0);
-        this.enchantments = getEnchantment();
-        this.decreaseRate = calcPowerRate();
-        this.needXpLiquid = (int) Math.ceil(CalcCostPowerValue(this.enchantments) * this.decreaseRate);
-        itemHandler.set(1, resource, 1);
+    protected void input() {
+        this.itemHandler.set(1, this.itemHandler.getResource(0), 1);
+        this.itemHandler.set(0, ItemResource.EMPTY, 0);
+        this.refresh();
     }
 
-    protected double calcPowerRate() {
-        if (level == null) return 0;
+    protected void refresh() {
+        this.enchantments = this.getEnchantment();
+        this.decreaseRate = this.calcDecreaseRate();
+        this.needXpLiquid = (int) Math.ceil(calcCostXpLiqiud(this.enchantments) * this.decreaseRate);
+    }
+
+    protected void absorbXP(ServerLevel level) {
+        for (BlockPos blockPos : ElectricEnchantingTableBlock.BOOKSHELF_OFFSETS) {
+            if (this.absorbedXpLiquid >= this.needXpLiquid) break;
+            BlockPos blockPos1 = this.getBlockPos().offset(blockPos);
+            if (!(level.getBlockEntity(blockPos1) instanceof ExperienceInterfaceBlockEntity xpInterface)) continue;
+            ResourceHandler<FluidResource> handler = xpInterface.getHandler();
+            if (handler == null) continue;
+
+            int onceNeedXpLiquid = this.needXpLiquid - this.absorbedXpLiquid;
+            onceNeedXpLiquid = Math.clamp(onceNeedXpLiquid, 0, CONFIG.electricEnchantingTable.fluidComsumeSpeed);
+
+            int accepted;
+            try (Transaction transaction = Transaction.openRoot()) {
+                accepted = FluidUtil.drain(handler, ModFluidTags.EXPERIENCE, onceNeedXpLiquid, transaction);
+                if (accepted == 0) continue;
+                transaction.commit();
+            }
+            ParticleUtil.sendParticle(level, blockPos1, this.getBlockPos());
+            this.absorbedXpLiquid += accepted;
+            this.setChanged();
+        }
+    }
+
+    protected void tryEnchant(ServerLevel level) {
+        if (this.absorbedXpLiquid < this.needXpLiquid) return;
+        this.refresh();
+
+        if (this.absorbedXpLiquid < this.needXpLiquid) return;
+        this.absorbedXpLiquid -= this.needXpLiquid;
+        this.needXpLiquid = 0;
+        level.playSound(
+            null,
+            this.getBlockPos(),
+            SoundEvents.ENCHANTMENT_TABLE_USE,
+            SoundSource.BLOCKS,
+            1.0F,
+            level.getRandom().nextFloat() * 0.1F + 0.9F
+        );
+
+
+        ItemStack stack = this.itemHandler.getResource(1).toStack();
+        if (stack.isEmpty()) return;
+
+        ItemStack transformed = this.enchant(stack);
+        this.itemHandler.set(1, ItemResource.of(transformed), 1);
+    }
+
+    protected double calcDecreaseRate() {
+        if (this.level == null) return 0;
         float enchantPower = 0;
         for (BlockPos blockPos : ElectricEnchantingTableBlock.BOOKSHELF_OFFSETS) {
-            BlockPos bookshelfPos = getBlockPos().offset(blockPos);
-            enchantPower += level.getBlockState(bookshelfPos).getEnchantPowerBonus(level, bookshelfPos);
+            BlockPos bookshelfPos = this.getBlockPos().offset(blockPos);
+            enchantPower += this.level.getBlockState(bookshelfPos).getEnchantPowerBonus(this.level, bookshelfPos);
         }
-        return Math.pow(1 - CONFIG.electricEnchantingTable.decreaseRate, enchantPower);
+        return 1 / (1 + CONFIG.electricEnchantingTable.decreaseRate * enchantPower);
     }
 
     protected Map<Holder<Enchantment>, Integer> getEnchantment() {
         Map<Holder<Enchantment>, Integer> enchantments = new HashMap<>();
-        if (level == null) return enchantments;
+        if (this.level == null) return enchantments;
         List<Object2IntMap.Entry<Holder<Enchantment>>> enchants = ChiseledBookShelfUtil.countEnchantmentsInArea(
-            level,
-            getBlockPos(),
+            this.level,
+            this.getBlockPos(),
             ElectricEnchantingTableBlock.BOOKSHELF_OFFSETS
         );
 
@@ -196,7 +260,12 @@ public class ElectricEnchantingTableBlockEntity extends BlockEntity
         return enchantments;
     }
 
-    public static int CalcCostPowerValue(Map<Holder<Enchantment>, Integer> enchantments) {
+    public static int calcCostXpLiqiud(Map<Holder<Enchantment>, Integer> enchantments) {
+        return ExpUtil.getFLuidFromXp(calcCostXp(enchantments));
+
+    }
+
+    public static int calcCostXp(Map<Holder<Enchantment>, Integer> enchantments) {
         int xpLevelCost = 0;
         for (Map.Entry<Holder<Enchantment>, Integer> entry : enchantments.entrySet()) {
             Holder<Enchantment> enchantmentType = entry.getKey();
@@ -210,100 +279,25 @@ public class ElectricEnchantingTableBlockEntity extends BlockEntity
                 break;
             }
         }
-        return ExpUtil.getXpfromAllLevel(xpLevelCost - 1);
-    }
-
-    protected void tryEnchant(ServerLevel level) {
-        if (itemHandler.getResource(1).isEmpty()) return;
-        if (!isGridWorking()) return;
-        if (!this.isEnchanting()) return;
-        if (absorbedXpLiquid >= needXpLiquid) return;
-
-        for (BlockPos blockPos : ElectricEnchantingTableBlock.BOOKSHELF_OFFSETS) {
-            BlockPos blockPos1 = getBlockPos().offset(blockPos);
-            if (!(level.getBlockEntity(blockPos1) instanceof ExperienceInterfaceBlockEntity xpInterface)) continue;
-            ResourceHandler<FluidResource> handler = xpInterface.getHandler();
-            if (handler == null) continue;
-
-            int onceNeedXpLiquid = this.needXpLiquid - this.absorbedXpLiquid;
-            onceNeedXpLiquid = Math.clamp(onceNeedXpLiquid, 0, CONFIG.electricEnchantingTable.fluidComsumeSpeed);
-
-            try (Transaction transaction = Transaction.openRoot()) {
-                int accepted = handler.extract(FluidResource.of(ModFluids.EXP_FLUID), onceNeedXpLiquid, transaction);
-                if (accepted > 0) {
-                    level.sendParticles(
-                        AddonParticleTypes.EXP.get(),
-                        (double) blockPos1.getX() + (double) 0.5F,
-                        (double) blockPos1.getY() + (double) 0.5F,
-                        (double) blockPos1.getZ() + (double) 0.5F,
-                        0,
-                        blockPos.getX() * -PARTICLE_SPEED * (level.getRandom().nextFloat() * 0.2 + 0.9),
-                        blockPos.getY() * -PARTICLE_SPEED * (level.getRandom().nextFloat() * 0.2 + 0.9),
-                        blockPos.getZ() * -PARTICLE_SPEED * (level.getRandom().nextFloat() * 0.2 + 0.9),
-                        1.0
-                    );
-
-                }
-                transaction.commit();
-                this.absorbedXpLiquid += accepted;
-            }
-
-        }
-    }
-
-    protected void tryFinish(ServerLevel level) {
-        if (itemHandler.getResource(1).isEmpty()) return;
-        if (!this.isEnchanting()) return;
-
-        if (this.absorbedXpLiquid < this.needXpLiquid) return;
-        this.enchantments = getEnchantment();
-        this.decreaseRate = calcPowerRate();
-        this.needXpLiquid = (int) Math.ceil(CalcCostPowerValue(this.enchantments) * this.decreaseRate);
-
-        if (this.absorbedXpLiquid < this.needXpLiquid) return;
-        this.absorbedXpLiquid -= this.needXpLiquid;
-        this.needXpLiquid = 0;
-        level.playSound(
-            null,
-            getBlockPos(),
-            SoundEvents.ENCHANTMENT_TABLE_USE,
-            SoundSource.BLOCKS,
-            1.0F,
-            level.getRandom().nextFloat() * 0.1F + 0.9F
-        );
-
-
-        ItemResource resource = itemHandler.getResource(1);
-        if (resource.isEmpty()) return;
-
-        ItemStack transformed = enchant(resource.toStack());
-        itemHandler.set(1, ItemResource.of(transformed), 1);
-
-    }
-
-    protected void tryOutput() {
-        if (!itemHandler.getResource(2).isEmpty()) return;
-        ItemResource resource = itemHandler.getResource(1);
-        if (resource.isEmpty()) return;
-        if (this.isEnchanting()) return;
-
-        itemHandler.set(2, resource, 1);
-        itemHandler.set(1, ItemResource.EMPTY, 0);
+        return ExpUtil.getXpfromAllLevel(xpLevelCost);
     }
 
     protected ItemStack enchant(ItemStack stack) {
         ItemStack result = stack.copy();
-        if (result.is(Items.BOOK)) result = stack.transmuteCopy(Items.ENCHANTED_BOOK);
+        if (this.enchantments.isEmpty()) return result;
+
+        if (result.is(Items.BOOK)) {
+            result = stack.transmuteCopy(Items.ENCHANTED_BOOK);
+        }
 
         ItemEnchantments.Mutable resultEnchantments =
             new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(result));
-        for (Map.Entry<Holder<Enchantment>, Integer> entry : enchantments.entrySet()) {
-
+        for (Map.Entry<Holder<Enchantment>, Integer> entry : this.enchantments.entrySet()) {
             Holder<Enchantment> enchantment = entry.getKey();
             int newLevel = entry.getValue();
             int oldLevel = resultEnchantments.getLevel(enchantment);
             int combinedLevel = (oldLevel == newLevel) ? newLevel + 1 : Math.max(oldLevel, newLevel);
-            if (!AnvilCraft.CONFIG.transcendenceAnvilBeyondMaxLevel && combinedLevel > enchantment.value().getMaxLevel()) {
+            if (!AnvilCraft.CONFIG.equipment.transcendenceAnvilBeyondMaxLevel && combinedLevel > enchantment.value().getMaxLevel()) {
                 combinedLevel = enchantment.value().getMaxLevel();
             }
 
@@ -314,66 +308,48 @@ public class ElectricEnchantingTableBlockEntity extends BlockEntity
         return result;
     }
 
-    private void updateDisplayItemStack() {
-        ItemStack newDisplayStack = getDisplayItemStackForRender();
-        for (int i = 2; i >= 0; i--) {
-            if (!itemHandler.getResource(i).isEmpty()) {
-                newDisplayStack = itemHandler.getResource(i).toStack();
-                break;
-            }
-        }
-        if (!ItemStack.matches(displayItemStack, newDisplayStack)) {
-            displayItemStack = newDisplayStack.copy();
-            PacketDistributor.sendToPlayersTrackingChunk(
-                (ServerLevel) level,
-                level.getChunk(getBlockPos()).getPos(),
-                new UpdateDisplayItemPacket(displayItemStack, getPos())
-            );
-        }
+    protected void output() {
+        this.itemHandler.set(2, this.itemHandler.getResource(1), 1);
+        this.itemHandler.set(1, ItemResource.EMPTY, 0);
     }
 
-    private ItemStack getDisplayItemStackForRender() {
+    public ItemStack getDisplayItemStack() {
         for (int i = 2; i >= 0; i--) {
-            if (!itemHandler.getResource(i).isEmpty()) {
-                return itemHandler.getResource(i).toStack();
+            if (!this.itemHandler.getResource(i).isEmpty()) {
+                return this.itemHandler.getResource(i).toStack();
             }
         }
         return ItemStack.EMPTY;
     }
 
     @Override
-    public void updateDisplayItem(ItemStack stack) {
-        this.displayItemStack = stack;
-    }
-
-    @Override
     public BlockPos getPos() {
-        return getBlockPos();
+        return this.getBlockPos();
     }
 
     @Override
     public @Nullable Level getCurrentLevel() {
-        return getLevel();
+        return this.getLevel();
     }
 
     @Override
     public int getInputPower() {
-        return CONFIG.electricEnchantingTable.power;
+        return this.getBlockState().getValue(ElectricEnchantingTableBlock.POWERED) ? 0 : CONFIG.electricEnchantingTable.power;
     }
 
     public double getProgress() {
-        if (needXpLiquid > 0) return (double) absorbedXpLiquid / needXpLiquid;
+        if (this.needXpLiquid > 0) return (double) this.absorbedXpLiquid / this.needXpLiquid;
         return 0;
     }
 
     public int getAnalogRedstoneSignal() {
-        if (itemHandler.getResource(0).isEmpty() && itemHandler.getResource(1).isEmpty()) return 0;
-        return (int) Math.round(getProgress() * Redstone.SIGNAL_MAX);
+        if (this.itemHandler.getResource(0).isEmpty() && this.itemHandler.getResource(1).isEmpty()) return 0;
+        return (int) Math.round(this.getProgress() * Redstone.SIGNAL_MAX);
     }
 
     @Override
     public FilteredItemStackHandler getFilteredItemStackHandler() {
-        return itemHandler;
+        return this.itemHandler;
     }
 
     @Override
@@ -383,13 +359,7 @@ public class ElectricEnchantingTableBlockEntity extends BlockEntity
 
     @Override
     public boolean isSlotDisabled(int slot) {
-        return needXpLiquid > 0;
-    }
-
-    @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        super.preRemoveSideEffects(pos, state);
-        Containers.dropContents(this.level, pos, this.getFilteredItemStackHandler().getStacks());
+        return this.isEnchanting();
     }
 
     public boolean isEnchanting() {

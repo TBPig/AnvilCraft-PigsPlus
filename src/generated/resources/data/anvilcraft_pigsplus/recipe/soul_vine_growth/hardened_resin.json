@@ -1,0 +1,14 @@
+{
+  "type": "anvilcraft_pigsplus:soul_vine_growth",
+  "ingredients": [
+    {
+      "items": "#c:resin"
+    }
+  ],
+  "results": [
+    {
+      "count": 3,
+      "id": "anvilcraft:hardened_resin"
+    }
+  ]
+}

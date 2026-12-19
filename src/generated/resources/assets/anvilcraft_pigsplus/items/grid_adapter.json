@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "entries": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "anvilcraft_pigsplus:item/grid_adapter_out"
+        },
+        "threshold": 2.0
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "anvilcraft_pigsplus:item/grid_adapter"
+    },
+    "property": "minecraft:custom_model_data"
+  }
+}

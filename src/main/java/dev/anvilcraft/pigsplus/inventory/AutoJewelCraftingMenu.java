@@ -2,21 +2,19 @@ package dev.anvilcraft.pigsplus.inventory;
 
 import dev.anvilcraft.pigsplus.block.entity.AutoJewelCraftingTableBlockEntity;
 import dev.anvilcraft.pigsplus.init.AddonBlocks;
-import dev.anvilcraft.pigsplus.inventory.component.JewelInputSlot;
-import dev.anvilcraft.pigsplus.inventory.component.JewelResourceSlot;
 import dev.dubhe.anvilcraft.inventory.component.ReadOnlySlot;
 import lombok.Getter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 @Getter
 public class AutoJewelCraftingMenu extends AutoMachineMenu {
@@ -43,7 +41,7 @@ public class AutoJewelCraftingMenu extends AutoMachineMenu {
         AutoJewelCraftingMenu.checkContainerSize(inventory, 9);
         this.blockEntity = (AutoJewelCraftingTableBlockEntity) blockEntity;
         this.addMachine();
-        this.addSlot(resultSlot = new ReadOnlySlot(new SimpleContainer(1), 0, 134, 51));
+        this.resultSlot = this.addSlot(new ReadOnlySlot(new SimpleContainer(1), 0, 134, 51));
 
         this.onChanged();
         this.addSlotListener(this);
@@ -56,45 +54,35 @@ public class AutoJewelCraftingMenu extends AutoMachineMenu {
 
     protected void addMachine() {
         ItemStacksResourceHandler handler = this.blockEntity.getItemHandler();
-        this.addSlot(new JewelResourceSlot(handler, handler::set, 0, 80, 19, this.level));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 80, 19));
 
         for (int i = 0; i < 4; i++) {
-            addSlot(new JewelInputSlot(handler, handler::set, i + 1, 26 + i * 18, 51));
+            this.addSlot(new ResourceHandlerSlot(handler, handler::set, i + 1, 26 + i * 18, 51));
         }
     }
 
 
+    @Override
     protected void onChanged() {
-        blockEntity.onContentChanged();
-        this.resultSlot.set(blockEntity.getResultStack());
+        this.blockEntity.onContentChanged();
+        this.resultSlot.set(this.blockEntity.getResultStack());
     }
 
 
     @Override
     public boolean stillValid(Player player) {
         return stillValid(
-            ContainerLevelAccess.create(level, blockEntity.getPos()),
+            ContainerLevelAccess.create(this.level, this.blockEntity.getPos()),
             player,
             AddonBlocks.AUTO_JEWEL_CRAFTING_TABLE_BLOCK.get()
         );
     }
 
     @Override
-    public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
-        if (blockEntity.getResultRecipe() == null) return;
-        for (int j = 0; j < 4; j++) {
-            Slot slot = abstractContainerMenu.getSlot(TE_INVENTORY_FIRST_SLOT_INDEX + 1 + j);
-            if (slot instanceof JewelInputSlot slot1) {
-                slot1.updateIngredient(blockEntity.getResultRecipe());
-            }
-        }
-    }
-
-    // 移动物品到可用槽位
     protected boolean moveItemToActiveSlot(ItemStack stack) {
-        int start_index = TE_INVENTORY_FIRST_SLOT_INDEX;
+        int start = TE_INVENTORY_FIRST_SLOT_INDEX;
         int count = stack.getCount();
-        moveItemStackTo(stack, start_index, start_index + get_te_inventory_slot_count(), false);
+        this.moveItemStackTo(stack, start, start + this.get_te_inventory_slot_count(), false);
         return stack.getCount() < count;
     }
 }

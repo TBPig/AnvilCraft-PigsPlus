@@ -1,0 +1,118 @@
+package dev.anvilcraft.pigsplus.client.event;
+
+import dev.anvilcraft.lib.v2.wheel.api.WheelMenuBuilder;
+import dev.anvilcraft.lib.v2.wheel.api.WheelMenuModel;
+import dev.anvilcraft.lib.v2.wheel.client.input.WheelScreenController;
+import dev.anvilcraft.pigsplus.AnvilCraftPigsPlus;
+import dev.anvilcraft.pigsplus.item.GridAdapterItem;
+import dev.anvilcraft.pigsplus.network.SwitchGridAdapterModePacket;
+import dev.dubhe.anvilcraft.client.init.ModKeyMappings;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
+
+@EventBusSubscriber(modid = AnvilCraftPigsPlus.MOD_ID, value = Dist.CLIENT)
+public class GridAdapterWheelEventListener {
+    private static final WheelScreenController CONTROLLER = new WheelScreenController();
+
+    private static long keyTime = -1L;
+    private static boolean keyWasDown = false;
+    private static @Nullable WheelMenuModel wheelCache = null;
+
+    private GridAdapterWheelEventListener() {
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        Minecraft client = Minecraft.getInstance();
+        ClientLevel level = client.level;
+        if (level == null) return;
+        long gameTime = level.getGameTime();
+        if (keyTime <= 0 || gameTime - keyTime <= 4) return;
+        if (wheelCache == null) {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player == null) return;
+            ItemStack stack = player.getMainHandItem();
+            if (!(stack.getItem() instanceof GridAdapterItem)) return;
+            wheelCache = getWheel(stack);
+        }
+        CONTROLLER.onHoldKeyPressed(wheelCache);
+        keyWasDown = true;
+    }
+
+    @SubscribeEvent
+    public static void onKeyInput(InputEvent.Key event) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null) return;
+        if (ModKeyMappings.SWITCH_TOOL_MODE.get().matches(event.getKeyEvent())) {
+            processPress(client, event.getAction());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onMouseInput(InputEvent.MouseButton.Post event) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null) return;
+        if (ModKeyMappings.SWITCH_TOOL_MODE.get().matchesMouse(new MouseButtonEvent(0, 0, event.getMouseButtonInfo()))) {
+            processPress(client, event.getAction());
+        }
+    }
+
+    private static void processPress(Minecraft client, int action) {
+        if (client.level == null) return;
+        if (action == GLFW.GLFW_RELEASE) {
+            if (keyWasDown) {
+                CONTROLLER.onHoldKeyReleased();
+            }
+            keyWasDown = false;
+            keyTime = -1L;
+            wheelCache = null;
+            return;
+        }
+        if (Minecraft.getInstance().screen != null) return;
+        if (action == GLFW.GLFW_PRESS && !keyWasDown) {
+            keyTime = client.level.getGameTime();
+        }
+    }
+
+    private static ItemStack withMode(ItemStack holding, int mode) {
+        ItemStack copied = holding.copy();
+        GridAdapterItem.setMode(copied, mode);
+        return copied;
+    }
+
+    private static WheelMenuModel getWheel(ItemStack holding) {
+        ItemStack input = withMode(holding, GridAdapterItem.INPUT_MODE);
+        ItemStack output = withMode(holding, GridAdapterItem.OUTPUT_MODE);
+        return WheelMenuBuilder.create()
+            .slotsPerPage(2)
+            .action(
+                "input",
+                Component.translatable("screen.anvilcraft_pigsplus.grid_adapter.input"),
+                (graphics, pose, width, height) -> graphics.item(input, -8, -8),
+                ctx -> ClientPacketDistributor.sendToServer(
+                    new SwitchGridAdapterModePacket(GridAdapterItem.INPUT_MODE)
+                )
+            )
+            .action(
+                "output",
+                Component.translatable("screen.anvilcraft_pigsplus.grid_adapter.output"),
+                (graphics, pose, width, height) -> graphics.item(output, -8, -8),
+                ctx -> ClientPacketDistributor.sendToServer(
+                    new SwitchGridAdapterModePacket(GridAdapterItem.OUTPUT_MODE)
+                )
+            )
+            .build();
+    }
+}

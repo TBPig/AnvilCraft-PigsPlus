@@ -1,5 +1,5 @@
 {
-  "type": "anvilcraft:bulging",
+  "type": "anvilcraft:solid_liquid",
   "consume": 250,
   "fluid": "anvilcraft:exp_fluid",
   "ingredients": [

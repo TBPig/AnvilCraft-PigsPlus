@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "anvilcraft_pigsplus:karakuri_component",
+    "B": "anvilcraft:multiphase_matter",
+    "C": "anvilcraft_pigsplus:adjustable_power_converter",
+    "D": "minecraft:lightning_rod"
+  },
+  "pattern": [
+    " D ",
+    "ABA",
+    " C "
+  ],
+  "result": {
+    "id": "anvilcraft_pigsplus:grid_adapter"
+  }
+}

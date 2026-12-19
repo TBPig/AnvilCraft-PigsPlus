@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "anvilcraft_pigsplus:universal_redstone_component",
+  "result": {
+    "id": "anvilcraft:item_detector"
+  }
+}

@@ -3,57 +3,65 @@ package dev.anvilcraft.pigsplus.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.anvilcraft.pigsplus.block.entity.ElectricEnchantingTableBlockEntity;
-import dev.dubhe.anvilcraft.client.renderer.blockentity.BaseShowItemRenderer;
-import dev.dubhe.anvilcraft.client.renderer.blockentity.state.BaseShowItemRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-public class ElectricEnchantingTableRenderer extends BaseShowItemRenderer<ElectricEnchantingTableBlockEntity, BaseShowItemRenderState> {
+public class ElectricEnchantingTableRenderer
+    implements BlockEntityRenderer<ElectricEnchantingTableBlockEntity, ElectricEnchantingTableRenderer.State> {
+    private final ItemModelResolver resolver;
+
     public ElectricEnchantingTableRenderer(BlockEntityRendererProvider.Context context) {
-        super(context);
+        this.resolver = context.itemModelResolver();
     }
 
     @Override
-    public BaseShowItemRenderState createRenderState() {
-        return new BaseShowItemRenderState();
+    public State createRenderState() {
+        return new State();
     }
 
     @Override
-    protected ItemStack getDisplayItemStack(ElectricEnchantingTableBlockEntity blockEntity) {
-        // 使用从服务端同步过来的显示物品
-        return blockEntity.getDisplayItemStack();
-    }
-
-    @Override
-    public void submit(
-        BaseShowItemRenderState state,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        CameraRenderState camera
+    public void extractRenderState(
+        ElectricEnchantingTableBlockEntity blockEntity,
+        State state,
+        float partialTick,
+        Vec3 cameraPosition,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        ItemClusterRenderState cluster = state.getDisplayState();
-        ItemStackRenderState item = cluster.item;
-        AABB aabb = item.getModelBoundingBox();
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTick, cameraPosition, breakProgress);
+        Level level = blockEntity.getLevel();
+        if (level == null) {
+            state.item.clear();
+            return;
+        }
+        state.rotation = (level.getGameTime() + partialTick) * 0.02F;
+        this.resolver.updateForTopItem(state.item, blockEntity.getDisplayItemStack(), ItemDisplayContext.FIXED,
+            level, null, (int) state.blockPos.asLong());
+    }
 
-        double modelDepth = aabb.getZsize();
-
-        double x = 0.5;
-        double y = 0.5625 + modelDepth / 4;
-        double z = 0.375;
-
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.item.isEmpty()) return;
         poseStack.pushPose();
-
-        // 先平移到计算好的位置，再进行旋转
-        poseStack.translate(x, y, z);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-
-        item.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, cluster.outlineColor);
+        poseStack.translate(0.5, 1.0, 0.5);
+        poseStack.mulPose(Axis.YP.rotation(state.rotation));
+        poseStack.scale(0.4F, 0.4F, 0.4F);
+        state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();
+    }
+
+    public static class State extends BlockEntityRenderState {
+        private final ItemStackRenderState item = new ItemStackRenderState();
+        private float rotation;
     }
 }

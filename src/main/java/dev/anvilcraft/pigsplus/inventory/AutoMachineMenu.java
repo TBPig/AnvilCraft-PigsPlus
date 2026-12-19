@@ -42,37 +42,30 @@ public abstract class AutoMachineMenu extends BaseMachineMenu implements Contain
     private void addPlayerInventory(Inventory playerInventory) {
         for (int i = 0; i < 3; ++i) {
             for (int l = 0; l < 9; ++l) {
-                addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18));
+                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18));
             }
         }
     }
 
     private void addPlayerHotbar(Inventory playerInventory) {
         for (int i = 0; i < 9; ++i) {
-            addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
         }
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        Slot sourceSlot = slots.get(index);
-        //noinspection ConstantValue
-        if (sourceSlot == null || !sourceSlot.hasItem()) {
-            return ItemStack.EMPTY; // EMPTY_ITEM
-        }
+        Slot sourceSlot = this.slots.get(index);
+        if (!sourceSlot.hasItem()) return ItemStack.EMPTY;
         ItemStack sourceStack = sourceSlot.getItem();
         final ItemStack copyOfSourceStack = sourceStack.copy();
 
-        //noinspection ConstantValue
-        if (sourceSlot == null || !sourceSlot.hasItem()) {
-            return ItemStack.EMPTY;
-        }
         if (index < TE_INVENTORY_FIRST_SLOT_INDEX) {
-            if (!moveItemToActiveSlot(sourceStack)) {
+            if (!this.moveItemToActiveSlot(sourceStack)) {
                 return ItemStack.EMPTY;
             }
-        } else if (index < TE_INVENTORY_FIRST_SLOT_INDEX + get_te_inventory_slot_count()) {
-            if (!moveItemStackTo(
+        } else if (index < TE_INVENTORY_FIRST_SLOT_INDEX + this.get_te_inventory_slot_count()) {
+            if (!this.moveItemStackTo(
                 sourceStack,
                 VANILLA_FIRST_SLOT_INDEX,
                 TE_INVENTORY_FIRST_SLOT_INDEX,
@@ -83,8 +76,7 @@ public abstract class AutoMachineMenu extends BaseMachineMenu implements Contain
         } else {
             return ItemStack.EMPTY;
         }
-        // If stack size == 0 (the entire stack was moved) set slot contents to null
-        if (sourceStack.getCount() == 0) {
+        if (sourceStack.isEmpty()) {
             sourceSlot.set(ItemStack.EMPTY);
         } else {
             sourceSlot.setChanged();
@@ -101,7 +93,7 @@ public abstract class AutoMachineMenu extends BaseMachineMenu implements Contain
 
     @Override
     public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
-        onChanged();
+        this.onChanged();
     }
 
     @Override

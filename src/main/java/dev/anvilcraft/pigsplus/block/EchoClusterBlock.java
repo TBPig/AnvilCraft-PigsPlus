@@ -6,5 +6,4 @@ public class EchoClusterBlock extends AmethystClusterBlock {
     public EchoClusterBlock(Properties properties) {
         super(7.0F, 3.0F, properties);
     }
-
 }

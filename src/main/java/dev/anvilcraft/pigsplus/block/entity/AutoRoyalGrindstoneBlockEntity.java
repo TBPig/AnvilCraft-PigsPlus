@@ -29,7 +29,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Iterator;
@@ -41,9 +40,7 @@ import static dev.dubhe.anvilcraft.inventory.RoyalGrindstoneMenu.REPAIR_COST_REC
 
 @Getter
 public class AutoRoyalGrindstoneBlockEntity extends AutoMachineBlockEntity {
-    @Getter
     private ItemStack resultToolStack = ItemStack.EMPTY;
-    @Getter
     private ItemStack resultMaterialStack = ItemStack.EMPTY;
     private int usedMaterialCount = 0;
 
@@ -56,62 +53,53 @@ public class AutoRoyalGrindstoneBlockEntity extends AutoMachineBlockEntity {
         return new ItemStacksResourceHandler(size) {
 
             @Override
-            public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-                ItemStack stack = resource.toStack();
-                if (index == 0) {
-                    if (stack.isDamageableItem() || stack.is(Items.ENCHANTED_BOOK) || stack.isEnchanted()) {
-                        return super.insert(index, resource, amount, transaction);
-                    }
-                } else if (index == 1) {
-                    if (REPAIR_COST_RECIPES.containsKey(stack.getItem())) {
-                        return super.insert(index, resource, amount, transaction);
-                    }
-                }
-                return 0;
+            public boolean isValid(int index, ItemResource resource) {
+                if (resource.isEmpty()) return false;
+                boolean material = REPAIR_COST_RECIPES.containsKey(resource.getItem());
+                return index == 0 ? !material : index == 1 && material;
             }
 
             @Override
             protected void onContentsChanged(int slot, ItemStack stack) {
-                calcResult();
-                setChanged();
+                AutoRoyalGrindstoneBlockEntity.this.calcResult();
+                AutoRoyalGrindstoneBlockEntity.this.setChanged();
             }
         };
     }
 
     private void calcResult() {
-        resultToolStack = ItemStack.EMPTY;
-        resultMaterialStack = ItemStack.EMPTY;
-        usedMaterialCount = 0;
-        if (level == null) return;
+        this.resultToolStack = ItemStack.EMPTY;
+        this.resultMaterialStack = ItemStack.EMPTY;
+        this.usedMaterialCount = 0;
+        if (this.level == null) return;
 
-        ItemStack toolStack = itemHandler.getResource(0).toStack(itemHandler.getAmountAsInt(0));
-        ItemStack materialStack = itemHandler.getResource(1).toStack(itemHandler.getAmountAsInt(1));
+        ItemStack toolStack = this.itemHandler.getResource(0).toStack();
+        ItemStack materialStack = this.itemHandler.getResource(1).toStack(this.itemHandler.getAmountAsInt(1));
 
         if (toolStack.isEmpty() || materialStack.isEmpty()) return;
 
-        RoyalGrindstoneMenu.RepairCostRecipeEntry recipe = REPAIR_COST_RECIPES.getOrDefault(materialStack.getItem(), null);
+        RoyalGrindstoneMenu.RepairCostRecipeEntry recipe = REPAIR_COST_RECIPES.get(materialStack.getItem());
+        if (recipe == null) return;
 
         // 计算附魔惩罚可消耗的金材料
         int repairCost = toolStack.getOrDefault(DataComponents.REPAIR_COST, 0);
-        usedMaterialCount = Math.min(materialStack.getCount(), repairCost / recipe.count());
-        resultToolStack = toolStack.copy();
-        resultToolStack.setCount(1);
+        this.usedMaterialCount = Math.min(materialStack.getCount(), repairCost / recipe.count());
+        this.resultToolStack = toolStack;
         int remainMaterialCount = materialStack.getCount();
-        if (usedMaterialCount > 0) {
-            int materialAbility = usedMaterialCount * recipe.count();
+        if (this.usedMaterialCount > 0) {
+            int materialAbility = this.usedMaterialCount * recipe.count();
             int remainRepairCost = repairCost - materialAbility;
-            remainMaterialCount -= usedMaterialCount;
-            resultToolStack.set(DataComponents.REPAIR_COST, remainRepairCost);
-            resultMaterialStack = recipe.item().getDefaultInstance();
-            resultMaterialStack.setCount(usedMaterialCount);
+            remainMaterialCount -= this.usedMaterialCount;
+            this.resultToolStack.set(DataComponents.REPAIR_COST, remainRepairCost);
+            this.resultMaterialStack = new ItemStack(recipe.item(), this.usedMaterialCount);
         }
 
         // 计算诅咒附魔可消耗的金材料
         if (!materialStack.is(DEFAULT_REPAIR_MATERIAL)) return;
         if (remainMaterialCount < GOLD_PER_CURSE) return;
         DataComponentType<ItemEnchantments> enchantmentComponent =
-            resultToolStack.is(Items.ENCHANTED_BOOK) ? DataComponents.STORED_ENCHANTMENTS : DataComponents.ENCHANTMENTS;
-        ItemEnchantments enchantments = resultToolStack.get(enchantmentComponent);
+            this.resultToolStack.is(Items.ENCHANTED_BOOK) ? DataComponents.STORED_ENCHANTMENTS : DataComponents.ENCHANTMENTS;
+        ItemEnchantments enchantments = this.resultToolStack.get(enchantmentComponent);
         if (enchantments == null) return;
 
         ItemEnchantments.Mutable mutEnch = new ItemEnchantments.Mutable(enchantments);
@@ -122,39 +110,33 @@ public class AutoRoyalGrindstoneBlockEntity extends AutoMachineBlockEntity {
             Holder<Enchantment> curseEnchantment = iterator.next();
             if (!curseEnchantment.is(EnchantmentTags.CURSE)) continue;
             iterator.remove();
-            usedMaterialCount += GOLD_PER_CURSE;
+            this.usedMaterialCount += GOLD_PER_CURSE;
             remainMaterialCount -= GOLD_PER_CURSE;
         }
-        resultMaterialStack = recipe.item().getDefaultInstance();
-        resultMaterialStack.setCount(usedMaterialCount);
-        resultToolStack.set(enchantmentComponent, mutEnch.toImmutable());
-        if (resultToolStack.is(Items.ENCHANTED_BOOK) && !EnchantmentHelper.hasAnyEnchantments(resultToolStack)) {
-            resultToolStack = resultToolStack.transmuteCopy(Items.BOOK);
+        this.resultMaterialStack = new ItemStack(recipe.item(), this.usedMaterialCount);
+        this.resultToolStack.set(enchantmentComponent, mutEnch.toImmutable());
+        if (this.resultToolStack.is(Items.ENCHANTED_BOOK) && !EnchantmentHelper.hasAnyEnchantments(this.resultToolStack)) {
+            this.resultToolStack = this.resultToolStack.transmuteCopy(Items.BOOK);
         }
     }
 
     @Override
     protected boolean work(Level level) {
-        if (getGrid() == null || !getGrid().isWorking()) return false;
-        calcResult();
-        if (resultToolStack.isEmpty()) return false;
+        if (this.getGrid() == null || !this.getGrid().isWorking()) return false;
+        this.calcResult();
+        if (this.resultToolStack.isEmpty()) return false;
 
-        if (!exportItem(resultToolStack, List.of(resultMaterialStack))) return false;
+        List<ItemStack> byproducts = this.resultMaterialStack.isEmpty() ? List.of() : List.of(this.resultMaterialStack);
+        if (!this.exportItem(this.resultToolStack, byproducts)) return false;
 
-        // 消耗输入物品
-        if (itemHandler.getAmountAsInt(1) > 0) {
-            try (Transaction root = Transaction.openRoot()) {
-                itemHandler.extract(1, itemHandler.getResource(1), this.usedMaterialCount, root);
-                root.commit();
+        try (Transaction transaction = Transaction.openRoot()) {
+            if (this.usedMaterialCount > 0) {
+                this.itemHandler.extract(1, this.itemHandler.getResource(1), this.usedMaterialCount, transaction);
             }
+            this.itemHandler.extract(0, this.itemHandler.getResource(0), 1, transaction);
+            transaction.commit();
         }
-        if (itemHandler.getAmountAsInt(0) > 0) {
-            try (Transaction root = Transaction.openRoot()) {
-                itemHandler.extract(0, itemHandler.getResource(0), 1, root);
-                root.commit();
-            }
-        }
-        level.updateNeighborsAt(getBlockPos(), AddonBlocks.AUTO_ROYAL_GRINDSTONE_BLOCK.get());
+        level.updateNeighborsAt(this.getBlockPos(), AddonBlocks.AUTO_ROYAL_GRINDSTONE_BLOCK.get());
         return true;
     }
 

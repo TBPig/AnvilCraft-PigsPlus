@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "anvilcraft:active_silencer",
+    "anvilcraft_pigsplus:karakuri_component"
+  ],
+  "result": {
+    "id": "anvilcraft_pigsplus:portable_silencer"
+  }
+}

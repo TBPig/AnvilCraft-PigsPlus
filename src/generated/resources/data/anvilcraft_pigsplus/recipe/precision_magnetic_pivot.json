@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "A": "anvilcraft_pigsplus:karakuri_component",
+    "C": "#c:storage_blocks/copper",
+    "M": "#c:storage_blocks/magnet",
+    "P": "anvilcraft:processor"
+  },
+  "pattern": [
+    " A ",
+    "CMC",
+    "CPC"
+  ],
+  "result": {
+    "id": "anvilcraft_pigsplus:precision_magnetic_pivot"
+  }
+}

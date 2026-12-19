@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "anvilcraft_pigsplus:logic_alloy_ingot"
+  ],
+  "result": {
+    "count": 9,
+    "id": "anvilcraft_pigsplus:logic_alloy_nugget"
+  }
+}

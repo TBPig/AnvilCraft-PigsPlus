@@ -44,11 +44,11 @@ public class AutoRoyalSmithingMenu extends AutoMachineMenu {
         super(menuType, containerId, inventory, blockEntity);
         AutoRoyalSmithingMenu.checkContainerSize(inventory, 9);
         this.blockEntity = (AutoRoyalSmithingTableBlockEntity) blockEntity;
-        this.baseItemTest = level.recipeAccess().propertySet(RecipePropertySet.SMITHING_BASE);
-        this.templateItemTest = level.recipeAccess().propertySet(RecipePropertySet.SMITHING_TEMPLATE);
-        this.additionItemTest = level.recipeAccess().propertySet(RecipePropertySet.SMITHING_ADDITION);
+        this.baseItemTest = this.level.recipeAccess().propertySet(RecipePropertySet.SMITHING_BASE);
+        this.templateItemTest = this.level.recipeAccess().propertySet(RecipePropertySet.SMITHING_TEMPLATE);
+        this.additionItemTest = this.level.recipeAccess().propertySet(RecipePropertySet.SMITHING_ADDITION);
         this.addMachine();
-        this.addSlot(resultSlot = new ReadOnlySlot(new SimpleContainer(1), 0, 106, 48));
+        this.resultSlot = this.addSlot(new ReadOnlySlot(new SimpleContainer(1), 0, 106, 48));
 
         this.onChanged();
         this.addSlotListener(this);
@@ -60,21 +60,21 @@ public class AutoRoyalSmithingMenu extends AutoMachineMenu {
     }
 
     protected void addMachine() {
-        ItemStacksResourceHandler handler = blockEntity.getItemHandler();
-        addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 8, 48));
-        addSlot(new ResourceHandlerSlot(handler, handler::set, 1, 44, 48));
-        addSlot(new ResourceHandlerSlot(handler, handler::set, 2, 62, 48));
+        ItemStacksResourceHandler handler = this.blockEntity.getItemHandler();
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 8, 48));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 1, 44, 48));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 2, 62, 48));
     }
 
+    @Override
     protected void onChanged() {
-        ItemStack resultItem = blockEntity.getResult();
-        this.resultSlot.set(resultItem);
+        if (!this.level.isClientSide()) this.resultSlot.set(this.blockEntity.getResult());
     }
 
     @Override
     public boolean stillValid(Player player) {
         return stillValid(
-            ContainerLevelAccess.create(level, blockEntity.getPos()),
+            ContainerLevelAccess.create(this.level, this.blockEntity.getPos()),
             player,
             AddonBlocks.AUTO_ROYAL_SMITHING_TABLE_BLOCK.get()
         );
@@ -86,15 +86,15 @@ public class AutoRoyalSmithingMenu extends AutoMachineMenu {
         int count = stack.getCount();
         // 检查是否为模板材料
         if (this.templateItemTest.test(stack)) {
-            moveItemStackTo(stack, start_index, start_index + 1, false);
+            this.moveItemStackTo(stack, start_index, start_index + 1, false);
         }
         // 检查是否为基础物品
         else if (this.baseItemTest.test(stack)) {
-            moveItemStackTo(stack, start_index + 1, start_index + 2, false);
+            this.moveItemStackTo(stack, start_index + 1, start_index + 2, false);
         }
         // 检查是否为添加材料
         else if (this.additionItemTest.test(stack)) {
-            moveItemStackTo(stack, start_index + 2, start_index + 3, false);
+            this.moveItemStackTo(stack, start_index + 2, start_index + 3, false);
         }
         return stack.getCount() < count;
     }

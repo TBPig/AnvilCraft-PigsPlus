@@ -2,6 +2,7 @@ package dev.anvilcraft.pigsplus.block;
 
 import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.pigsplus.inventory.PigAnvilMenu;
+import dev.anvilcraft.pigsplus.util.AddonTriggerUtil;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.block.better.BetterAnvilBlock;
 import dev.dubhe.anvilcraft.init.ModMenuTypes;
@@ -17,8 +18,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
@@ -91,6 +93,14 @@ public class PigAnvilBlock extends BetterAnvilBlock implements IHammerRemovable 
         }
     }
 
+    @Override
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        if (!level.isClientSide() && entity instanceof Player && level.getRandom().nextFloat() < 0.1f) {
+            level.playSound(null, pos, SoundEvents.PIG_AMBIENT_BABY.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        super.stepOn(level, pos, state, entity);
+    }
+
     public static void damage(Level level, BlockPos pos) {
         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         level.playSound(null, pos, SoundEvents.PIG_HURT_BABY.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -102,19 +112,18 @@ public class PigAnvilBlock extends BetterAnvilBlock implements IHammerRemovable 
     }
 
     private static void spawnPig(Level level, BlockPos pos, int numPigs) {
+        int spawned = 0;
         for (int i = 0; i < numPigs; i++) {
-            Pig pig = EntityType.PIG.spawn(
-                (ServerLevel) level,
-                null,
-                null,
-                pos,
-                EntitySpawnReason.TRIGGERED,
-                true,
-                false
-            );
-            if (pig != null) {
+            Pig result = EntityType.PIG.spawn((ServerLevel) level, null, null, pos, EntitySpawnReason.TRIGGERED, true, false);
+            if (result != null) {
                 level.gameEvent(null, GameEvent.ENTITY_PLACE, pos);
+                spawned++;
             }
+        }
+        if (spawned == 1) {
+            AddonTriggerUtil.pigAnvilTransform(level, pos, false);
+        } else if (spawned >= 3) {
+            AddonTriggerUtil.pigAnvilTransform(level, pos, true);
         }
     }
 }

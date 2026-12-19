@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:observer",
+    "B": "anvilcraft:processor",
+    "C": "anvilcraft_pigsplus:karakuri_component"
+  },
+  "pattern": [
+    "   ",
+    "ABC",
+    "   "
+  ],
+  "result": {
+    "id": "anvilcraft_pigsplus:memory_block_comparator"
+  }
+}

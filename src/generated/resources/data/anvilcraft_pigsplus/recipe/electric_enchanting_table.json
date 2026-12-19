@@ -5,7 +5,7 @@
     "A": "anvilcraft_pigsplus:spiritual_component",
     "B": "anvilcraft:magnetoelectric_core",
     "C": "anvilcraft:transcendence_anvil",
-    "D": "#c:glass_panes",
+    "D": "anvilcraft:enchanted_gold_block",
     "E": "minecraft:enchanting_table"
   },
   "pattern": [

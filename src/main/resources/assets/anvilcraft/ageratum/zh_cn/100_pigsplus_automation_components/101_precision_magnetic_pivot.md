@@ -1,0 +1,43 @@
+---
+navigation:
+  title: "§2精密磁枢"
+  icon: "anvilcraft_pigsplus:precision_magnetic_pivot"
+items:
+  - anvilcraft_pigsplus:precision_magnetic_pivot
+  - anvilcraft_pigsplus:universal_redstone_component
+---
+
+# <ref item="anvilcraft_pigsplus:precision_magnetic_pivot"/>
+
+<recipe id="anvilcraft_pigsplus:precision_magnetic_pivot"/>
+
+# 工作
+
+> 采用特殊方式启动
+
+- 使用<ref item="anvilcraft:magnet_block"/>（磁铁方块）绕<ref item="anvilcraft_pigsplus:precision_magnetic_pivot"/>的四周进行摩擦
+- 按顺时针或逆时针顺序，**水平摩擦**四个面后，进入持续 2s 的工作状态
+- 如果摩擦顺序不对，会重置进度
+
+# 电荷
+
+- 如果完成一个摩擦周期，还会产生一些*电荷*
+- 可用<ref item="anvilcraft:charge_collector"/>收集这些*电荷*
+
+# 精密电磁加工
+
+激活的<ref item="anvilcraft_pigsplus:precision_magnetic_pivot"/>可进行*精密电磁加工*，生产电磁学与电子电路相关的材料
+
+<row halign="center">
+<recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/circuit_board"/>
+<recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/processor"/>
+<recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/karakuri_component"/>
+<recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/magnetoelectric_core"/>
+<recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/magnet"/>
+</row>
+
+# <ref item="anvilcraft_pigsplus:universal_redstone_component"/>
+
+<recipe id="anvilcraft_pigsplus:precision_electromagnetic_processing/universal_redstone_component"/>
+
+可以在<ref item="minecraft:stonecutter"/>中制作成各种红石元件

@@ -8,7 +8,6 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
-import org.jspecify.annotations.Nullable;
 
 public class ExpParticle extends SingleQuadParticle {
     public static final int LIFE_TIME = 20;
@@ -39,7 +38,7 @@ public class ExpParticle extends SingleQuadParticle {
         }
 
         @Override
-        public @Nullable Particle createParticle(
+        public Particle createParticle(
             SimpleParticleType options,
             ClientLevel level,
             double x,

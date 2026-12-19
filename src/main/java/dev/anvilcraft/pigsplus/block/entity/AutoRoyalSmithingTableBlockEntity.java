@@ -13,7 +13,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -26,11 +25,8 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
-
 @Getter
 public class AutoRoyalSmithingTableBlockEntity extends AutoMachineBlockEntity {
-    @Getter
     private ItemStack resultStack = ItemStack.EMPTY;
 
     public AutoRoyalSmithingTableBlockEntity(BlockEntityType<? extends BlockEntity> type, BlockPos pos, BlockState state) {
@@ -42,57 +38,46 @@ public class AutoRoyalSmithingTableBlockEntity extends AutoMachineBlockEntity {
         return new ItemStacksResourceHandler(size) {
             @Override
             protected void onContentsChanged(int index, ItemStack previousContents) {
-                resultStack = getResult();
-                setChanged();
+                AutoRoyalSmithingTableBlockEntity.this.calcResult();
+                AutoRoyalSmithingTableBlockEntity.this.setChanged();
             }
         };
     }
 
     private void calcResult() {
-        if (level == null) {
-            resultStack = ItemStack.EMPTY;
-            return;
-        }
-
+        if (!(this.level instanceof ServerLevel serverLevel)) return;
         SmithingRecipeInput input = new SmithingRecipeInput(
-            itemHandler.getResource(0).toStack(),
-            itemHandler.getResource(1).toStack(),
-            itemHandler.getResource(2).toStack()
+            this.itemHandler.getResource(0).toStack(),
+            this.itemHandler.getResource(1).toStack(),
+            this.itemHandler.getResource(2).toStack()
         );
-        Optional<RecipeHolder<SmithingRecipe>> foundRecipe;
-        if (this.level instanceof ServerLevel serverLevel) {
-            foundRecipe = serverLevel.recipeAccess().getRecipeFor(RecipeType.SMITHING, input, serverLevel);
-        } else {
-            foundRecipe = Optional.empty();
-        }
-
-        foundRecipe.ifPresentOrElse(
-            recipe -> this.resultStack = recipe.value().assemble(input),
-            () -> resultStack = ItemStack.EMPTY
-        );
+        this.resultStack = serverLevel.recipeAccess().getRecipeFor(RecipeType.SMITHING, input, serverLevel)
+            .map(RecipeHolder::value)
+            .map(recipe -> recipe.assemble(input))
+            .filter(result -> result.isItemEnabled(serverLevel.enabledFeatures()))
+            .orElse(ItemStack.EMPTY);
     }
 
     public ItemStack getResult() {
-        calcResult();
-        return resultStack;
+        this.calcResult();
+        return this.resultStack;
     }
 
     @Override
     protected boolean work(Level level) {
-        if (getGrid() == null || !getGrid().isWorking()) return false;
-
-        calcResult();
-        if (resultStack.isEmpty()) return false;
-
-        if (!exportItem(resultStack)) return false;
-
+        if (this.getGrid() == null || !this.getGrid().isWorking()) return false;
+        this.calcResult();
+        if (this.resultStack.isEmpty() || !this.exportItem(this.resultStack)) return false;
 
         try (Transaction transaction = Transaction.openRoot()) {
-            itemHandler.extract(itemHandler.getResource(1), 1, transaction);
-            itemHandler.extract(itemHandler.getResource(2), 1, transaction);
+            // Slot zero holds the reusable template.
+            for (int slot = 1; slot <= 2; slot++) {
+                var resource = this.itemHandler.getResource(slot);
+                if (!resource.isEmpty()) this.itemHandler.extract(slot, resource, 1, transaction);
+            }
             transaction.commit();
         }
-        level.updateNeighborsAt(getBlockPos(), AddonBlocks.AUTO_ROYAL_SMITHING_TABLE_BLOCK.get());
+        level.updateNeighborsAt(this.getBlockPos(), AddonBlocks.AUTO_ROYAL_SMITHING_TABLE_BLOCK.get());
         return true;
     }
 
@@ -108,9 +93,7 @@ public class AutoRoyalSmithingTableBlockEntity extends AutoMachineBlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        if (input.getBooleanOr("HasResultItemStack", false)) {
-            this.resultStack = input.read("ResultItemStack", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
-        }
+        this.resultStack = input.read("ResultItemStack", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     }
 
     @Nullable

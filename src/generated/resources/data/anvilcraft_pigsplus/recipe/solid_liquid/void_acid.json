@@ -1,0 +1,17 @@
+{
+  "type": "anvilcraft:super_heating",
+  "consume": 1000,
+  "fluid": "minecraft:water",
+  "ingredients": [
+    {
+      "items": "minecraft:redstone"
+    },
+    {
+      "items": "anvilcraft:void_matter"
+    }
+  ],
+  "transform": {
+    "amount": 1000,
+    "id": "anvilcraft_pigsplus:void_acid"
+  }
+}

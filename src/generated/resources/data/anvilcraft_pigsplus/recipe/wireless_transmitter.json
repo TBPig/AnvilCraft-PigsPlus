@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": "anvilcraft_pigsplus:ender_component",
+    "I": "minecraft:iron_block",
+    "K": "anvilcraft_pigsplus:karakuri_component"
+  },
+  "pattern": [
+    "   ",
+    " E ",
+    "IKI"
+  ],
+  "result": {
+    "count": 16,
+    "id": "anvilcraft_pigsplus:wireless_transmitter"
+  }
+}

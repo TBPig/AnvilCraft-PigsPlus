@@ -12,6 +12,6 @@ public class AddonParticleDescriptionProvider extends ParticleDescriptionProvide
 
     @Override
     protected void addDescriptions() {
-        spriteSet(AddonParticleTypes.EXP.get(), AnvilCraftPigsPlus.of("exp"));
+        this.spriteSet(AddonParticleTypes.EXP.get(), AnvilCraftPigsPlus.of("exp"));
     }
 }

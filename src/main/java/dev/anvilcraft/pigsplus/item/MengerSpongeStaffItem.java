@@ -1,10 +1,13 @@
 package dev.anvilcraft.pigsplus.item;
 
-import dev.dubhe.anvilcraft.init.block.ModFluidTags;
+import dev.dubhe.anvilcraft.block.workstation.FishTankBlock;
+import dev.dubhe.anvilcraft.block.cauldron.ObsidianCauldronBlock;
+import dev.dubhe.anvilcraft.block.entity.FishTankBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -12,7 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
@@ -20,6 +25,9 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.function.Consumer;
 
@@ -34,19 +42,72 @@ public class MengerSpongeStaffItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
+        if (player == null) return InteractionResult.PASS;
+        if (player.isShiftKeyDown()) return super.useOn(context);
+
+        return this.useStaff(context);
+    }
+
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (player.isShiftKeyDown()) return InteractionResult.PASS;
+
+        BlockHitResult hitResult = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
+        if (hitResult.getType() != HitResult.Type.BLOCK) return InteractionResult.PASS;
+
+        InteractionResult result = this.useStaff(new UseOnContext(level, player, hand, stack, hitResult));
+        return result;
+    }
+
+    protected InteractionResult useStaff(UseOnContext context) {
+        Player player = context.getPlayer();
         Level level = context.getLevel();
         if (player == null) return InteractionResult.PASS;
 
         BlockPos pos = context.getClickedPos();
-        removeFluidBreadthFirstSearch(level, pos);
-        ItemStack itemStack = player.getItemInHand(context.getHand());
-        player.getCooldowns().addCooldown(itemStack, 5);
-        return InteractionResult.SUCCESS;
+        boolean useOnCauldron = removeFluidInCauldron(level, pos);
+        if (!useOnCauldron) {
+            removeFluidBreadthFirstSearch(level, pos);
+        }
+        this.afterFluidRemoval(context, useOnCauldron);
 
+        player.getCooldowns().addCooldown(context.getItemInHand(), this.getCooldownTicks());
+        return InteractionResult.SUCCESS;
+    }
+
+    protected void afterFluidRemoval(UseOnContext context, boolean useOnCauldron) {
+    }
+
+    protected int getCooldownTicks() {
+        return 4;
+    }
+
+    public static boolean removeFluidInCauldron(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof AbstractCauldronBlock abstractCauldronBlock
+            && !(abstractCauldronBlock instanceof ObsidianCauldronBlock)) {
+            level.setBlockAndUpdate(pos, Blocks.CAULDRON.defaultBlockState());
+            return true;
+        }
+        if (state.getBlock() instanceof FishTankBlock) {
+            BlockEntity be = level.getBlockEntity(pos);
+            if (!(be instanceof FishTankBlockEntity fishTank)) return false;
+
+            var handler = fishTank.getFluidHandler();
+            if (!handler.getResource(0).isEmpty()) {
+                try (Transaction transaction = Transaction.openRoot()) {
+                    handler.extract(0, handler.getResource(0), 1000, transaction);
+                    transaction.commit();
+                }
+            }
+            return true;
+        }
+        return false;
     }
 
     // 与门格海绵方块一致
-    static public void removeFluidBreadthFirstSearch(Level level, BlockPos pos) {
+    public static void removeFluidBreadthFirstSearch(Level level, BlockPos pos) {
         BlockPos.breadthFirstTraversal(
             pos,
             6,
@@ -57,13 +118,11 @@ public class MengerSpongeStaffItem extends Item {
                 }
             },
             (checkedPos) -> {
-                if (checkedPos.equals(pos)) {
-                    return BlockPos.TraversalNodeStatus.ACCEPT;
-                }
                 BlockState blockState = level.getBlockState(checkedPos);
                 FluidState fluidState = level.getFluidState(checkedPos);
-                if (!fluidState.is(ModFluidTags.MENGER_SPONGE_CAN_ABSORB)) {
-                    return BlockPos.TraversalNodeStatus.SKIP;
+                if (fluidState.isEmpty()) {
+                    return checkedPos.equals(pos)
+                            ? BlockPos.TraversalNodeStatus.ACCEPT : BlockPos.TraversalNodeStatus.SKIP;
                 }
                 Block block = blockState.getBlock();
                 if (block instanceof BucketPickup bucketPickup) {
@@ -75,7 +134,7 @@ public class MengerSpongeStaffItem extends Item {
                 }
 
                 if (blockState.getBlock() instanceof LiquidBlock) {
-                    level.setBlock(checkedPos, Blocks.AIR.defaultBlockState(), 3);
+                    level.setBlock(checkedPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 } else {
                     if (!blockState.is(Blocks.KELP)
                         && !blockState.is(Blocks.KELP_PLANT)
@@ -87,7 +146,7 @@ public class MengerSpongeStaffItem extends Item {
                     BlockEntity blockEntity =
                         blockState.hasBlockEntity() ? level.getBlockEntity(checkedPos) : null;
                     dropResources(blockState, level, checkedPos, blockEntity);
-                    level.setBlock(checkedPos, Blocks.AIR.defaultBlockState(), 3);
+                    level.setBlock(checkedPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 }
                 return BlockPos.TraversalNodeStatus.ACCEPT;
             }
@@ -95,16 +154,15 @@ public class MengerSpongeStaffItem extends Item {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public void appendHoverText(
-        ItemStack itemStack,
+        ItemStack stack,
         TooltipContext context,
         TooltipDisplay display,
-        Consumer<Component> builder,
+        Consumer<Component> tooltipComponents,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(itemStack, context, display, builder, tooltipFlag);
-        builder.accept(Component.translatable(
+        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
+        tooltipComponents.accept(Component.translatable(
             "tooltip.anvilcraft_pigsplus.menger_sponge_staff"
         ).withStyle(ChatFormatting.GRAY));
     }

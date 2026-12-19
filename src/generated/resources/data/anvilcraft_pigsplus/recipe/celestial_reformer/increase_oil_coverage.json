@@ -1,0 +1,25 @@
+{
+  "type": "anvilcraft_pigsplus:celestial_reformer",
+  "fluids": [
+    {
+      "amount": 320000,
+      "fluid": "anvilcraft:oil"
+    }
+  ],
+  "modification": {
+    "modification": "anvilcraft_pigsplus:increase_ocean_coverage",
+    "ocean_fluid": "anvilcraft:oil"
+  },
+  "requirements": [
+    {
+      "requirement": "anvilcraft_pigsplus:planetary_reformer"
+    },
+    {
+      "requirement": "anvilcraft_pigsplus:rocky_planet"
+    },
+    {
+      "fluid": "anvilcraft:oil",
+      "requirement": "anvilcraft_pigsplus:ocean_liquid"
+    }
+  ]
+}

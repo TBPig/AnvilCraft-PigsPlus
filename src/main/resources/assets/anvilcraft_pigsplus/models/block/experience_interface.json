@@ -1,7 +1,9 @@
 {
-	"format_version": "1.21.11",
+	"format_version": "1.9.0",
 	"credit": "Made with Blockbench by TBpig",
 	"parent": "minecraft:block/block",
+    "ambientocclusion": false,
+    "render_type": "minecraft:cutout",
 	"textures": {
 		"0": "anvilcraft_pigsplus:block/experience_interface_core",
 		"1": "anvilcraft_pigsplus:block/experience_interface_base",
@@ -62,12 +64,10 @@
 			}
 		}
 	],
-	"display": {},
 	"groups": [
 		{
 			"name": "group",
 			"origin": [6, 7, 7],
-			"scope": 0,
 			"color": 0,
 			"children": [0, 1]
 		},

@@ -3,7 +3,9 @@ package dev.anvilcraft.pigsplus.block.entity;
 import dev.anvilcraft.pigsplus.block.ExperienceInterfaceBlock;
 import dev.anvilcraft.pigsplus.inventory.ExperienceInterfaceMenu;
 import dev.anvilcraft.pigsplus.util.ExpUtil;
-import dev.dubhe.anvilcraft.init.block.ModFluids;
+import dev.anvilcraft.pigsplus.util.FluidUtil;
+import dev.anvilcraft.pigsplus.util.ParticleUtil;
+import dev.dubhe.anvilcraft.init.block.ModFluidTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -19,22 +21,21 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
+import static dev.anvilcraft.pigsplus.AnvilCraftPigsPlus.CONFIG;
 
 public class ExperienceInterfaceBlockEntity extends BlockEntity implements MenuProvider {
     private static final int SEARCH_RADIUS = 2;
-    private static final int SCAN_COOLDOWN = 20;
-    public static final int XP_PER_TIME = 100;
+    private static final int SCAN_COOLDOWN = 40;
 
-    private int xp_target = 30;
+    private int xpTarget = 30;
     private int cooldown = 0;
-    private boolean working = false;
 
     public ExperienceInterfaceBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         super(type, pos, blockState);
@@ -43,97 +44,67 @@ public class ExperienceInterfaceBlockEntity extends BlockEntity implements MenuP
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        cooldown = input.getIntOr("Cooldown", 0);
-        xp_target = input.getIntOr("XpTarget", 30);
+        this.cooldown = input.getIntOr("Cooldown", 0);
+        this.xpTarget = Math.max(0, input.getIntOr("XpTarget", 30));
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putInt("Cooldown", cooldown);
-        output.putInt("XpTarget", xp_target);
+        output.putInt("Cooldown", this.cooldown);
+        output.putInt("XpTarget", this.xpTarget);
     }
 
     public int getXpTarget() {
-        return xp_target;
+        return this.xpTarget;
     }
 
     public void setXpTarget(int xpTarget) {
-        this.xp_target = xpTarget;
-        setChanged();
+        this.xpTarget = Math.max(0, xpTarget);
+        this.setChanged();
     }
 
     public void tick(Level level) {
-        if (!(level instanceof ServerLevel)) return;
+        if (!(level instanceof ServerLevel serverLevel) || --this.cooldown > 0) return;
+        this.cooldown = SCAN_COOLDOWN;
+        ResourceHandler<FluidResource> handler = this.getHandler();
+        if (handler == null) return;
 
-        if (working) {
-            cooldown = 1;
-            working = false;
-        }
-
-        if (--cooldown > 0) return;
-        cooldown = SCAN_COOLDOWN;
-
-        if (getHandler() == null) return;
-
-        // 扫描周围玩家
-        AABB searchBox = new AABB(getBlockPos()).inflate(SEARCH_RADIUS);
-        List<Player> players = level.getEntitiesOfClass(Player.class, searchBox);
-        for (Player player : players) {
-            if (!player.isRemoved() && !player.isSpectator()) {
-                int playerLevel = player.experienceLevel;
-                if (playerLevel >= xp_target) {
-                    absorbPlayerExperience(player, getHandler());
-                } else {
-                    releaseExperienceToPlayer(player, getHandler());
-                }
-            }
+        AABB searchBox = new AABB(this.getBlockPos()).inflate(SEARCH_RADIUS);
+        int target = ExpUtil.getXpfromAllLevel(this.xpTarget);
+        for (Player player : level.getEntitiesOfClass(Player.class, searchBox)) {
+            if (player.isRemoved() || player.isSpectator()) continue;
+            this.transferExperience(serverLevel, player, handler, ExpUtil.getPlayerXp(player) - target);
         }
     }
 
-    private void absorbPlayerExperience(Player player, ResourceHandler<FluidResource> handler) {
-        int totalExp;
-        if (player.experienceLevel > xp_target) {
-            totalExp = XP_PER_TIME;
-        } else {
-            totalExp = Math.min(XP_PER_TIME, (int) (player.experienceProgress * player.getXpNeededForNextLevel()));
+    private void transferExperience(ServerLevel level, Player player, ResourceHandler<FluidResource> handler, int difference) {
+        if (difference == 0) return;
+        boolean absorb = difference > 0;
+        int xp = Math.min(Math.abs(difference), Math.max(1, CONFIG.experienceInterfaceMaxTransfer));
+        int requested = ExpUtil.getFLuidFromXp(xp);
+        int amount;
+        try (Transaction simulation = Transaction.openRoot()) {
+            amount = ExpUtil.XpRound(absorb
+                ? FluidUtil.fill(handler, ModFluidTags.EXPERIENCE, requested, simulation)
+                : FluidUtil.drain(handler, ModFluidTags.EXPERIENCE, requested, simulation));
         }
-
-        if (totalExp <= 0) return;
-        int liquidExp = ExpUtil.getFLuidFromXp(totalExp);
-        int accepted;
-        try (Transaction transaction = Transaction.openRoot()) {
-            accepted = handler.insert(FluidResource.of(ModFluids.EXP_FLUID), liquidExp, transaction);
-        }
-        if (accepted <= 0) return;
-
-        liquidExp = ExpUtil.XpRound(accepted); // 确保只接受完整的经验单位
+        if (amount == 0) return;
 
         try (Transaction transaction = Transaction.openRoot()) {
-            handler.insert(FluidResource.of(ModFluids.EXP_FLUID), liquidExp, transaction);
+            int transferred = absorb
+                ? FluidUtil.fill(handler, ModFluidTags.EXPERIENCE, amount, transaction)
+                : FluidUtil.drain(handler, ModFluidTags.EXPERIENCE, amount, transaction);
+            if (transferred != amount) return;
             transaction.commit();
         }
-
-        player.giveExperiencePoints(-ExpUtil.getXpFromFluid(liquidExp));
-    }
-
-    private void releaseExperienceToPlayer(Player player, ResourceHandler<FluidResource> handler) {
-
-        int liquidExp = ExpUtil.getFLuidFromXp(XP_PER_TIME);
-        int accepted;
-        try (Transaction transaction = Transaction.openRoot()) {
-            accepted = handler.extract(FluidResource.of(ModFluids.EXP_FLUID), liquidExp, transaction);
+        player.giveExperiencePoints(ExpUtil.getXpFromFluid(amount) * (absorb ? -1 : 1));
+        Vec3 center = this.getBlockPos().getCenter();
+        Vec3 position = player.position();
+        int particles = Math.min(10, amount / Math.max(1, CONFIG.electricEnchantingTable.fluidComsumeSpeed));
+        for (int i = 0; i < particles; i++) {
+            ParticleUtil.sendParticle(level, absorb ? position : center, absorb ? center : position);
         }
-        if (accepted <= 0) return;
-
-        liquidExp = ExpUtil.XpRound(accepted); // 确保只接受完整的经验单位
-
-        try (Transaction transaction = Transaction.openRoot()) {
-            handler.extract(FluidResource.of(ModFluids.EXP_FLUID), liquidExp, transaction);
-            transaction.commit();
-        }
-
-        player.giveExperiencePoints(ExpUtil.getXpFromFluid(liquidExp));
     }
 
     @Override
@@ -148,14 +119,14 @@ public class ExperienceInterfaceBlockEntity extends BlockEntity implements MenuP
     }
 
     public @Nullable ResourceHandler<FluidResource> getHandler() {
-        if (level == null) return null;
-        Direction direction = getBlockState().getValue(ExperienceInterfaceBlock.FACING);
-        BlockPos targetPos = getBlockPos().relative(direction.getOpposite());
-        return level.getCapability(
+        if (this.level == null) return null;
+        Direction direction = this.getBlockState().getValue(ExperienceInterfaceBlock.FACING);
+        BlockPos targetPos = this.getBlockPos().relative(direction.getOpposite());
+        return this.level.getCapability(
             Capabilities.Fluid.BLOCK,
             targetPos,
-            level.getBlockState(targetPos),
-            level.getBlockEntity(targetPos),
+            this.level.getBlockState(targetPos),
+            this.level.getBlockEntity(targetPos),
             direction
         );
     }

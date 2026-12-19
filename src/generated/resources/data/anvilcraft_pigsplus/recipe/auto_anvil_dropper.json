@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": "minecraft:anvil",
+    "K": "anvilcraft_pigsplus:karakuri_component",
+    "M": "anvilcraft:hollow_magnet_block",
+    "P": "anvilcraft:processor",
+    "T": "anvilcraft:transcendium_ingot"
+  },
+  "pattern": [
+    "TKT",
+    "PMP",
+    "TAT"
+  ],
+  "result": {
+    "id": "anvilcraft_pigsplus:auto_anvil_dropper"
+  }
+}

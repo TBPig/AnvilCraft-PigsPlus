@@ -17,6 +17,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -30,6 +31,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
@@ -40,6 +43,8 @@ public class ElectricEnchantingTableBlock extends BaseEntityBlock implements IHa
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty OVERLOAD = IPowerComponent.OVERLOAD;
 
+    public static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
+
     public static final List<BlockPos> BOOKSHELF_OFFSETS =
         BlockPos.betweenClosedStream(-2, 0, -2, 2, 1, 2)
             .filter((blockPos) -> Math.abs(blockPos.getX()) == 2 || Math.abs(blockPos.getZ()) == 2)
@@ -48,7 +53,7 @@ public class ElectricEnchantingTableBlock extends BaseEntityBlock implements IHa
 
     public ElectricEnchantingTableBlock(Properties properties) {
         super(properties);
-        registerDefaultState(getStateDefinition()
+        this.registerDefaultState(this.getStateDefinition()
             .any()
             .setValue(POWERED, false)
             .setValue(OVERLOAD, true));
@@ -60,8 +65,13 @@ public class ElectricEnchantingTableBlock extends BaseEntityBlock implements IHa
     }
 
     @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(POWERED, false).setValue(OVERLOAD, true);
+        return this.defaultBlockState().setValue(POWERED, false).setValue(OVERLOAD, true);
     }
 
     @Override

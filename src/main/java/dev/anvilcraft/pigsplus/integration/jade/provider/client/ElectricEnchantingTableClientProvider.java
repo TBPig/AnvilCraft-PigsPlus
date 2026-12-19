@@ -25,7 +25,7 @@ public enum ElectricEnchantingTableClientProvider implements IBlockComponentProv
         CompoundTag serverData = accessor.getServerData();
         if (serverData.contains("decreaseRate")) {
             tooltip.add(Component.translatable(
-                "tooltip.anvilcraft_pigsplus.enchanted_generator.decrease_rate",
+                "tooltip.anvilcraft_pigsplus.electric_enchanting_table.decrease_rate",
                 String.format("%.2f%%", 100.0 - serverData.getDoubleOr("decreaseRate", 1.0)*100)
             ));
         }

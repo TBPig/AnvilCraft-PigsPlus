@@ -56,36 +56,37 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
 
     protected AutoMachineBlockEntity(BlockEntityType<? extends BlockEntity> type, BlockPos pos, BlockState state, int inventorySize) {
         super(type, pos, state);
-        id = COUNTER.incrementAndGet();
-        this.itemHandler = createItemHandler(inventorySize);
+        this.id = COUNTER.incrementAndGet();
+        this.itemHandler = this.createItemHandler(inventorySize);
     }
 
     protected abstract ItemStacksResourceHandler createItemHandler(int size);
 
     public void tick(Level level, BlockPos pos) {
-        flushState(level, pos);
+        this.flushState(level, pos);
         BlockState state = level.getBlockState(pos);
         level.updateNeighbourForOutputSignal(pos, state.getBlock());
         boolean powered = state.getValue(BlockStateProperties.POWERED);
         // 红石信号上升沿且冷却完毕，尝试进行自动加工
-        cooldown = Math.max(0, cooldown - 1);
-        if (powered && !poweredBefore && !level.isClientSide() && this.cooldown == 0) {
-            if (work(level)) cooldown = AnvilCraftPigsPlus.CONFIG.autoMachineCooldown;
+        this.cooldown = Math.max(0, this.cooldown - 1);
+        if (powered && !this.poweredBefore && !level.isClientSide() && this.cooldown == 0) {
+            if (this.work(level)) this.cooldown = AnvilCraftPigsPlus.CONFIG.autoMachineCooldown;
         }
-        poweredBefore = powered;
+        this.poweredBefore = powered;
     }
 
     protected abstract boolean work(Level level);
 
     protected boolean exportItem(ItemStack result) {
-        return exportItem(result, List.of());
+        return this.exportItem(result, List.of());
     }
 
     protected boolean exportItem(ItemStack result, List<ItemStack> byproducts) {
-        Direction direction = getDirection();
-        ResourceHandler<ItemResource> handler = Objects.requireNonNull(getLevel()).getCapability(
+        Direction direction = this.getDirection();
+        Level level = Objects.requireNonNull(this.getLevel());
+        ResourceHandler<ItemResource> handler = level.getCapability(
             Capabilities.Item.BLOCK,
-            getBlockPos().relative(direction),
+            this.getBlockPos().relative(direction),
             direction.getOpposite()
         );
         if (handler != null) {
@@ -100,18 +101,18 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
                     ItemHandlerUtil.insertItem(handler, byproduct, false);
                 } else {
                     // 强制向世界喷出物品
-                    spawnItemEntity(byproduct);
+                    this.spawnItemEntity(byproduct);
                 }
             }
         } else {
             // 尝试向世界喷出物品
-            Vec3 center = getBlockPos().relative(direction).getCenter();
+            Vec3 center = this.getBlockPos().relative(direction).getCenter();
             AABB aabb = new AABB(center.add(-0.125, -0.125, -0.125), center.add(0.125, 0.125, 0.125));
-            if (!getLevel().noCollision(aabb)) return false;
+            if (!level.noCollision(aabb)) return false;
 
-            spawnItemEntity(result);
+            this.spawnItemEntity(result);
             for (ItemStack byproduct : byproducts) {
-                spawnItemEntity(byproduct);
+                this.spawnItemEntity(byproduct);
             }
         }
         return true;
@@ -119,8 +120,8 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
 
     protected void spawnItemEntity(ItemStack stack) {
         if (stack.isEmpty()) return;
-        Vec3 center = getBlockPos().relative(getDirection()).getCenter();
-        Vector3f step = getDirection().step();
+        Vec3 center = this.getBlockPos().relative(this.getDirection()).getCenter();
+        Vector3f step = this.getDirection().step();
         Level level = this.getLevel();
         if (level == null) return;
         ItemEntity itemEntity =
@@ -156,10 +157,9 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
     }
 
     public int getRedstoneSignal() {
-        /*输出等同于有物品的输入槽的数量的红石信号*/
         int strength = 0;
-        for (int index = 0; index < itemHandler.size(); index++) {
-            if (itemHandler.getResource(index).isEmpty()) {
+        for (int index = 0; index < this.itemHandler.size(); index++) {
+            if (!this.itemHandler.getResource(index).isEmpty()) {
                 strength++;
             }
         }
@@ -168,12 +168,12 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
 
     @Override
     public BlockPos getPos() {
-        return getBlockPos();
+        return this.getBlockPos();
     }
 
     @Override
     public @Nullable Level getCurrentLevel() {
-        return getLevel();
+        return this.getLevel();
     }
 
 
@@ -181,7 +181,7 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
     public Direction getDirection() {
         if (this.level == null) return Direction.UP;
         BlockState state = this.level.getBlockState(this.getBlockPos());
-        if (!state.is(getBlock())) return Direction.UP;
+        if (!state.is(this.getBlock())) return Direction.UP;
         return state.getValue(AutoRoyalGrindstoneBlock.FACING);
     }
 
@@ -191,7 +191,7 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
         Level level = this.getLevel();
         if (null == level) return;
         BlockState state = level.getBlockState(pos);
-        if (!state.is(getBlock())) return;
+        if (!state.is(this.getBlock())) return;
         level.setBlockAndUpdate(pos, state.setValue(AutoRoyalGrindstoneBlock.FACING, direction));
     }
 

@@ -12,18 +12,27 @@ public class LangHandler {
      */
     public static void init(RegistrumLangProvider provider) {
         ConfigData.readConfigClass(provider, AddonServerConfig.class);
+        AdvancementLang.init(provider);
         JeiLang.init(provider);
+        RecipeLang.init(provider);
+        JadeLang.init(provider);
+        MessageLang.init(provider);
+        ItemLang.init(provider);
+        ScreenLang.init(provider);
 
-        provider.add(
-            "block.anvilcraft_pigsplus.enchanted_generator.placement_too_close_to_another",
-            "Too close to another enchanted generator"
-        );
-
-        provider.add("tooltip.anvilcraft_pigsplus.enchanted_generator.decrease_rate", "XP decrease rate: %s");
-        provider.add("tooltip.anvilcraft_pigsplus.portable_wireless_charger", "When backpack, it consumes %d kW and generates %d FE/t");
-        provider.add("tooltip.anvilcraft_pigsplus.menger_sponge_staff", "Remove a large amount of liquid");
-
-        provider.add("config.jade.plugin_anvilcraft_pigsplus.electric_enchanting_table", "Electric Enchanting Table");
-        provider.add("config.jade.plugin_anvilcraft_pigsplus.enchanted_generator", "Enchanted Generator");
+        provider.add("gui.anvilcraft_pigsplus.jei.fluid", "Fluid: %s: %s mB");
+        provider.add("gui.anvilcraft_pigsplus.jei.item", "Item: %s x %s");
+        provider.add("gui.anvilcraft_pigsplus.category.celestial_reformer", "Celestial Reformer");
+        provider.add("gui.anvilcraft_pigsplus.jei.modification", "Modification: %s");
+        provider.add("gui.anvilcraft_pigsplus.jei.laser", "Laser: level %s (%s)");
+        provider.add("gui.anvilcraft_pigsplus.laser.type.any", "Any laser");
+        provider.add("gui.anvilcraft_pigsplus.laser.type.gamma", "Gamma laser");
+        provider.add("gui.anvilcraft_pigsplus.laser.type.normal", "Normal laser");
+        provider.add("enchantment.anvilcraft_pigsplus.endurance", "Endurance");
+        provider.add("itemGroup.anvilcraft_pigsplus.section.tools", "Tools");
+        provider.add("itemGroup.anvilcraft_pigsplus.section.fe_compatibility", "FE Compatibility");
+        provider.add("itemGroup.anvilcraft_pigsplus.section.redstone", "Redstone");
+        provider.add("itemGroup.anvilcraft_pigsplus.section.automation", "Automation");
+        provider.add("itemGroup.anvilcraft_pigsplus.section.materials", "Materials");
     }
 }
