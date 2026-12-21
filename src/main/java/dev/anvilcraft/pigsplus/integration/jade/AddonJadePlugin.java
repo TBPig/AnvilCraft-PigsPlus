@@ -1,15 +1,18 @@
 package dev.anvilcraft.pigsplus.integration.jade;
 
+import dev.anvilcraft.pigsplus.block.AutoAnvilDropperBlock;
 import dev.anvilcraft.pigsplus.block.BeamHeatConverterBlock;
 import dev.anvilcraft.pigsplus.block.ElectricEnchantingTableBlock;
 import dev.anvilcraft.pigsplus.block.PecisionMagneticPivotBlock;
 import dev.anvilcraft.pigsplus.block.SoulboundCampfireBlock;
 import dev.anvilcraft.pigsplus.block.WirelessTransmitterBlock;
+import dev.anvilcraft.pigsplus.block.entity.AutoAnvilDropperBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.BeamHeatConverterBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.ElectricEnchantingTableBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.PecisionMagneticPivotBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.SoulboundCampfireBlockEntity;
 import dev.anvilcraft.pigsplus.block.entity.WirelessTransmitterBlockEntity;
+import dev.anvilcraft.pigsplus.integration.jade.provider.AutoAnvilDropperProvider;
 import dev.anvilcraft.pigsplus.integration.jade.provider.BeamHeatConverterProvider;
 import dev.anvilcraft.pigsplus.integration.jade.provider.CelestialReformerJadeProvider;
 import dev.anvilcraft.pigsplus.integration.jade.provider.ElectricEnchantingTableProvider;
@@ -17,6 +20,7 @@ import dev.anvilcraft.pigsplus.integration.jade.provider.PecisionMagneticPivotPr
 import dev.anvilcraft.pigsplus.integration.jade.provider.SoulboundCampfireJadeProvider;
 import dev.anvilcraft.pigsplus.integration.jade.provider.SoulboundCampfireStatusProvider;
 import dev.anvilcraft.pigsplus.integration.jade.provider.WirelessTransmitterJadeProvider;
+import dev.anvilcraft.pigsplus.integration.jade.provider.client.AutoAnvilDropperClientProvider;
 import dev.anvilcraft.pigsplus.integration.jade.provider.client.BeamHeatConverterClientProvider;
 import dev.anvilcraft.pigsplus.integration.jade.provider.client.CelestialReformerClientProvider;
 import dev.anvilcraft.pigsplus.integration.jade.provider.client.ElectricEnchantingTableClientProvider;
@@ -35,6 +39,7 @@ import snownee.jade.api.WailaPlugin;
 public class AddonJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
+        registration.registerBlockDataProvider(AutoAnvilDropperProvider.INSTANCE, AutoAnvilDropperBlockEntity.class);
         registration.registerBlockDataProvider(ElectricEnchantingTableProvider.INSTANCE, ElectricEnchantingTableBlockEntity.class);
         registration.registerBlockDataProvider(PecisionMagneticPivotProvider.INSTANCE, PecisionMagneticPivotBlockEntity.class);
         registration.registerBlockDataProvider(BeamHeatConverterProvider.INSTANCE, BeamHeatConverterBlockEntity.class);
@@ -46,6 +51,7 @@ public class AddonJadePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
+        registration.registerBlockComponent(AutoAnvilDropperClientProvider.INSTANCE, AutoAnvilDropperBlock.class);
         registration.registerBlockComponent(ElectricEnchantingTableClientProvider.INSTANCE, ElectricEnchantingTableBlock.class);
         registration.registerBlockComponent(PecisionMagneticPivotClientProvider.INSTANCE, PecisionMagneticPivotBlock.class);
         registration.registerBlockComponent(BeamHeatConverterClientProvider.INSTANCE, BeamHeatConverterBlock.class);

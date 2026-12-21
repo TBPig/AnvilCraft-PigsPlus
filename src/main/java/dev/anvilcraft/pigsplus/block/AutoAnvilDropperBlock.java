@@ -107,5 +107,6 @@ public class AutoAnvilDropperBlock extends BetterBaseEntityBlock implements IHam
         ).withStyle(ChatFormatting.GRAY));
         tooltipComponents.add(Component.translatable("tooltip.anvilcraft_pigsplus.anvil_dropper.powered").withStyle(ChatFormatting.GRAY));
         tooltipComponents.add(Component.translatable("tooltip.anvilcraft_pigsplus.anvil_dropper.detection").withStyle(ChatFormatting.GRAY));
+        tooltipComponents.add(Component.translatable("tooltip.anvilcraft_pigsplus.anvil_dropper.air_gap").withStyle(ChatFormatting.GRAY));
     }
 }

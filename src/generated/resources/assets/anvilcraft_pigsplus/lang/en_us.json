@@ -101,6 +101,7 @@
   "concept.anvilcraft_pigsplus.sea": "Liquid Coverage",
   "concept.anvilcraft_pigsplus.temperature": "Temperature",
   "config.jade.plugin_anvilcraft.fluid_tank": "Fluid Tank",
+  "config.jade.plugin_anvilcraft_pigsplus.auto_anvil_dropper": "Auto Anvil Dropper",
   "config.jade.plugin_anvilcraft_pigsplus.beam_heat_converter": "Beam Heat Converter",
   "config.jade.plugin_anvilcraft_pigsplus.brass_sink": "Brass Sink",
   "config.jade.plugin_anvilcraft_pigsplus.celestial_reformer": "Celestial Reformer",
@@ -255,6 +256,8 @@
   "screen.anvilcraft_pigsplus.portable_wireless_charger.title": "Portable Wireless Charger",
   "screen.anvilcraft_pigsplus.portable_wireless_charger.value": "Conversion (kW): %s / %s",
   "tooltip.anvilcraft_pigsplus.adjustable_power_converter": "Adjustable bidirectional conversion, 1 kW ⇔ %d FE/t",
+  "tooltip.anvilcraft_pigsplus.anvil_dropper.air_gap": "Leave at most one air block between the dropper and its target",
+  "tooltip.anvilcraft_pigsplus.anvil_dropper.cooldown": "Cooldown: %s",
   "tooltip.anvilcraft_pigsplus.anvil_dropper.detection": "Can pause when the container below is empty",
   "tooltip.anvilcraft_pigsplus.anvil_dropper.interval": "Strikes the block below every %s gt by default",
   "tooltip.anvilcraft_pigsplus.anvil_dropper.powered": "Stops while receiving a redstone signal",
@@ -292,5 +295,8 @@
   "tooltip.anvilcraft_pigsplus.wireless_transmitter.use": "Right-click a block to bind a target, then place it against an item or fluid container",
   "tooltip.anvilcraft_pigsplus.working_status": "Status: %s",
   "tooltip.anvilcraft_pigsplus.working_status.idle": "Idle",
+  "tooltip.anvilcraft_pigsplus.working_status.off": "Off",
+  "tooltip.anvilcraft_pigsplus.working_status.on": "On",
+  "tooltip.anvilcraft_pigsplus.working_status.waiting_for_materials": "Waiting for materials",
   "tooltip.anvilcraft_pigsplus.working_status.working": "Working"
 }

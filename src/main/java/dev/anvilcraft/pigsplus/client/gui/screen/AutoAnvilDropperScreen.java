@@ -3,9 +3,11 @@ package dev.anvilcraft.pigsplus.client.gui.screen;
 import dev.anvilcraft.pigsplus.AnvilCraftPigsPlus;
 import dev.anvilcraft.pigsplus.inventory.AutoAnvilDropperMenu;
 import dev.dubhe.anvilcraft.client.gui.component.SwitchableButton;
+import dev.dubhe.anvilcraft.client.gui.component.TextWidget;
 import dev.dubhe.anvilcraft.client.gui.component.TexturedButton;
 import dev.dubhe.anvilcraft.constant.Constant;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
+import dev.dubhe.anvilcraft.util.FormattingUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -17,15 +19,15 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class AutoAnvilDropperScreen extends AbstractContainerScreen<AutoAnvilDropperMenu> {
-    private static final Identifier BACKGROUND = AnvilCraftPigsPlus.of("textures/gui/container/base/brass_background.png");
+    private static final Identifier BACKGROUND =
+        AnvilCraftPigsPlus.of("textures/gui/container/background/auto_anvil_dropper.png");
     private static final String LANG = "screen.anvilcraft_pigsplus.auto_anvil_dropper.";
-    private static final int CONTROL_X = 134;
-    private static final int CONTROL_LEFT = CONTROL_X - 38;
-    private static final int CONTROL_RIGHT = CONTROL_X + 38;
-    private static final int CONTROL_TOP = 18;
-    private static final int CONTROL_BOTTOM = 50;
+    private static final int INTERVAL_X = 102;
+    private static final int INTERVAL_Y = 36;
+    private static final int INTERVAL_WIDTH = 36;
+    private static final int ROW_HEIGHT = 12;
     private static final int BUTTON_SIZE = 10;
-    private static final int BUTTON_ROW_SPACING = 11;
+
     private @Nullable SwitchableButton detection;
 
     public AutoAnvilDropperScreen(AutoAnvilDropperMenu menu, Inventory inventory, Component title) {
@@ -37,11 +39,16 @@ public class AutoAnvilDropperScreen extends AbstractContainerScreen<AutoAnvilDro
         super.init();
         this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
         this.titleLabelY = Constant.SCREEN_TITLE_Y;
-        this.addTimeButtons(0, "t", 1);
-        this.addTimeButtons(1, "s", 20);
-        this.addTimeButtons(2, "m", 1200);
+
+        this.addRenderableOnly(new TextWidget(
+            this.leftPos + INTERVAL_X + 2, this.topPos + INTERVAL_Y + 2, INTERVAL_WIDTH - 4, 9,
+            this.font, () -> Component.literal(FormattingUtil.toFormattedTime(this.menu.getInterval(), 5))
+        ).setRenderMode(TextWidget.RenderMode.SCALED));
+        this.addTimeColumn(0, "t", 1);
+        this.addTimeColumn(1, "s", 20);
+        this.addTimeColumn(2, "m", 1200);
         this.detection = this.addRenderableWidget(new SwitchableButton(
-            this.leftPos + CONTROL_X - 8, this.topPos + 54, 16, 16,
+            this.leftPos + 39, this.topPos + 34, 16, 16,
             List.of(SharedTextures.BUTTON_NO, SharedTextures.BUTTON_YES), 16, 16, 32,
             (button, index) -> this.sendButton(AutoAnvilDropperMenu.TOGGLE_DETECTION),
             List.of(Component.translatable(LANG + "off"), Component.translatable(LANG + "on"))
@@ -49,10 +56,11 @@ public class AutoAnvilDropperScreen extends AbstractContainerScreen<AutoAnvilDro
         this.detection.setCurrent(this.menu.detectsContainer() ? 1 : 0);
     }
 
-    private void addTimeButtons(int row, String unit, int ticks) {
-        int y = CONTROL_TOP + row * BUTTON_ROW_SPACING;
-        this.addTimeButton(CONTROL_LEFT, y, "add_" + unit, ticks);
-        this.addTimeButton(CONTROL_RIGHT - BUTTON_SIZE, y, "minus_" + unit, -ticks);
+    private void addTimeColumn(int column, String unit, int ticks) {
+        int columnWidth = INTERVAL_WIDTH / 3;
+        int x = INTERVAL_X + column * columnWidth + (columnWidth - BUTTON_SIZE) / 2;
+        this.addTimeButton(x, INTERVAL_Y - ROW_HEIGHT + 1, "add_" + unit, ticks);
+        this.addTimeButton(x, INTERVAL_Y + ROW_HEIGHT + 1, "minus_" + unit, -ticks);
     }
 
     private void addTimeButton(int x, int y, String texture, int ticks) {
@@ -82,7 +90,9 @@ public class AutoAnvilDropperScreen extends AbstractContainerScreen<AutoAnvilDro
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (scrollY != 0 && this.isHovering(CONTROL_LEFT, CONTROL_TOP, CONTROL_RIGHT - CONTROL_LEFT, CONTROL_BOTTOM - CONTROL_TOP, mouseX, mouseY)) {
+        if (scrollY != 0 && this.isHovering(
+            INTERVAL_X, INTERVAL_Y - ROW_HEIGHT, INTERVAL_WIDTH, ROW_HEIGHT * 3, mouseX, mouseY
+        )) {
             int delta = this.minecraft.hasControlDown() ? 20 : this.minecraft.hasShiftDown() ? 1200 : 1;
             this.adjustInterval(scrollY > 0 ? delta : -delta);
             return true;
@@ -93,11 +103,6 @@ public class AutoAnvilDropperScreen extends AbstractContainerScreen<AutoAnvilDro
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
-        graphics.text(this.font, Component.translatable(LANG + "interval"), 12, 30, 0xFF332319, false);
-        graphics.text(this.font, Component.translatable(LANG + "detection"), 12, 58, 0xFF332319, false);
-        graphics.fill(CONTROL_X - 26, 28, CONTROL_X + 26, 40, 0xFF603D2C);
-        String value = this.menu.getInterval() + " gt";
-        graphics.text(this.font, value, CONTROL_X - this.font.width(value) / 2, 30, 0xFFFFFFFF, false);
     }
 
     @Override

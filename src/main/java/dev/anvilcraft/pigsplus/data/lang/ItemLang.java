@@ -18,6 +18,10 @@ public class ItemLang {
             "Can pause when the container below is empty"
         );
         provider.add(
+            "tooltip.anvilcraft_pigsplus.anvil_dropper.air_gap",
+            "Leave at most one air block between the dropper and its target"
+        );
+        provider.add(
             "tooltip.anvilcraft_pigsplus.logic_alloy",
             "A next-generation alloy refined through 325 tests. Its structure naturally forms computational units, "
                 + "offering high melting point, low resistance, and excellent biocompatibility."

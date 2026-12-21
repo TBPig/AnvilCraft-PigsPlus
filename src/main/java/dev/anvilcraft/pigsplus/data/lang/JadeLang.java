@@ -4,8 +4,12 @@ import dev.anvilcraft.lib.v2.registrum.providers.RegistrumLangProvider;
 
 public class JadeLang {
     public static void init(RegistrumLangProvider provider) {
+        provider.add("tooltip.anvilcraft_pigsplus.anvil_dropper.cooldown", "Cooldown: %s");
         provider.add("tooltip.anvilcraft_pigsplus.electric_enchanting_table.decrease_rate", "XP decrease rate: %s");
         provider.add("tooltip.anvilcraft_pigsplus.working_status", "Status: %s");
+        provider.add("tooltip.anvilcraft_pigsplus.working_status.on", "On");
+        provider.add("tooltip.anvilcraft_pigsplus.working_status.waiting_for_materials", "Waiting for materials");
+        provider.add("tooltip.anvilcraft_pigsplus.working_status.off", "Off");
         provider.add("tooltip.anvilcraft_pigsplus.working_status.working", "Working");
         provider.add("tooltip.anvilcraft_pigsplus.working_status.idle", "Idle");
         provider.add("tooltip.anvilcraft_pigsplus.precision_magnetic_pivot.friction_count", "Friction Count: %s");
@@ -22,6 +26,7 @@ public class JadeLang {
         provider.add("tooltip.anvilcraft_pigsplus.celestial_reformer.current.fluid", "%s: %s / %s mB");
         provider.add("tooltip.anvilcraft_pigsplus.celestial_reformer.current.laser", "Laser: level %s (%s)");
 
+        provider.add("config.jade.plugin_anvilcraft_pigsplus.auto_anvil_dropper", "Auto Anvil Dropper");
         provider.add("config.jade.plugin_anvilcraft_pigsplus.wireless_transmitter", "Wireless Transmitter");
         provider.add("config.jade.plugin_anvilcraft_pigsplus.electric_enchanting_table", "Electric Enchanting Table");
         provider.add("config.jade.plugin_anvilcraft_pigsplus.precision_magnetic_pivot", "Precision Magnetic Pivot");

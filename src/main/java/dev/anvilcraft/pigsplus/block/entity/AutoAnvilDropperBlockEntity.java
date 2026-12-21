@@ -7,6 +7,7 @@ import dev.anvilcraft.pigsplus.init.AddonMenuTypes;
 import dev.anvilcraft.pigsplus.inventory.AutoAnvilDropperMenu;
 import dev.anvilcraft.pigsplus.util.AnvilDropperUtil;
 import dev.dubhe.anvilcraft.api.event.AnvilEvent;
+import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -34,8 +35,10 @@ import org.jetbrains.annotations.Nullable;
 public class AutoAnvilDropperBlockEntity extends BlockEntity implements MenuProvider {
     private static final float FALL_DISTANCE = 1.0F;
     private static final int MAX_INTERVAL = 24000;
+    @Getter
     private int interval = defaultInterval();
     private boolean detectContainer;
+    @Getter
     private int tickCounter;
 
     public AutoAnvilDropperBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
@@ -62,10 +65,6 @@ public class AutoAnvilDropperBlockEntity extends BlockEntity implements MenuProv
         this.tickCounter = 0;
     }
 
-    public int getInterval() {
-        return this.interval;
-    }
-
     public void setInterval(int interval) {
         int value = Math.clamp(interval, 1, MAX_INTERVAL);
         if (this.interval == value) return;
@@ -76,6 +75,10 @@ public class AutoAnvilDropperBlockEntity extends BlockEntity implements MenuProv
 
     public boolean detectsContainer() {
         return this.detectContainer;
+    }
+
+    public boolean isDisabled(Level level, BlockState state) {
+        return state.getValue(AutoAnvilDropperBlock.POWERED) || level.isOutsideBuildHeight(this.getContainerPos(level));
     }
 
     public void toggleDetection() {
@@ -93,7 +96,7 @@ public class AutoAnvilDropperBlockEntity extends BlockEntity implements MenuProv
             state = state.setValue(AutoAnvilDropperBlock.POWERED, powered);
             level.setBlock(pos, state, Block.UPDATE_CLIENTS);
         }
-        if (powered || level.isOutsideBuildHeight(entity.getContainerPos(level))) {
+        if (entity.isDisabled(level, state)) {
             entity.tickCounter = 0;
             return;
         }

@@ -17,7 +17,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 }
 
 sourceSets.main.resources.srcDir generateModMetadata
-sourceSets.main.resources.exclude '.cache/**'
+sourceSets.main.resources.exclude '.cache/**', 'assets/*.zip'
 neoForge.ideSyncTask generateModMetadata
 
 tasks.named('createMinecraftArtifacts') {
