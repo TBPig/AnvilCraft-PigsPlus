@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:portable_wireless_charger"
+        "recipes": "anvilcraft_pigsplus:portable_wireless_charger"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:void_catalyst"
+        "recipes": "anvilcraft_pigsplus:void_catalyst"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

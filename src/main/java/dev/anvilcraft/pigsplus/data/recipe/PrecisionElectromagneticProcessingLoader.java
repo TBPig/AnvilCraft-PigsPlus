@@ -64,7 +64,7 @@ public class PrecisionElectromagneticProcessingLoader {
 
         PrecisionElectromagneticProcessingRecipe.builder()
             .requires(provider.getItems(), Tags.Items.INGOTS_COPPER, 2)
-            .requires(provider.getItems(), Tags.Items.GLASS_BLOCKS, 2)
+            .requires(provider.getItems(), Tags.BlockItems.GLASS_BLOCKS.item(), 2)
             .requires(provider.getItems(), ModItemTags.MAGNET_INGOTS, 3)
             .result(ModBlocks.MAGNETO_ELECTRIC_CORE_BLOCK)
             .save(provider);
@@ -76,7 +76,7 @@ public class PrecisionElectromagneticProcessingLoader {
             .save(provider);
 
         PrecisionElectromagneticProcessingRecipe.builder()
-            .requires(provider.getItems(), Tags.Items.STORAGE_BLOCKS_IRON)
+            .requires(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .requires(AddonItems.KARAKURI_COMPONENT)
             .requires(provider.getItems(), Tags.Items.GEMS_QUARTZ)
             .result(AddonItems.UNIVERSAL_REDSTONE_COMPONENT)
@@ -84,7 +84,7 @@ public class PrecisionElectromagneticProcessingLoader {
         PrecisionElectromagneticProcessingRecipe.builder()
             .fluid(AddonBlocks.VOID_ACID_CAULDRON.get())
             .consume(500)
-            .requires(provider.getItems(), Tags.Items.STORAGE_BLOCKS_IRON)
+            .requires(provider.getItems(), Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
             .requires(AddonItems.KARAKURI_COMPONENT)
             .requires(provider.getItems(), Tags.Items.GEMS_QUARTZ)
             .result(AddonItems.UNIVERSAL_REDSTONE_COMPONENT, 4)

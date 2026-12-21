@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/lever"
+        "recipes": "anvilcraft_pigsplus:stonecutting/lever"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

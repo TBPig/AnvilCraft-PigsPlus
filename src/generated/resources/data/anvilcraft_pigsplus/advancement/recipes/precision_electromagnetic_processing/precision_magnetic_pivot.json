@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:precision_electromagnetic_processing/precision_magnetic_pivot"
+        "recipes": "anvilcraft_pigsplus:precision_electromagnetic_processing/precision_magnetic_pivot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

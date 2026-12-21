@@ -25,7 +25,7 @@ public record ExperienceInterfaceInitPacket(int value) implements IClientboundPa
 
     @Override
     public void handleOnClient(Player player) {
-        if (!(Minecraft.getInstance().screen instanceof ExperienceInterfaceScreen screen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof ExperienceInterfaceScreen screen)) return;
         screen.setValue(this.value);
     }
 }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:procedural_process/ember_metal_block"
+        "recipes": "anvilcraft_pigsplus:procedural_process/ember_metal_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

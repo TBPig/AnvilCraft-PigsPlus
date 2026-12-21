@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:grid_adapter"
+        "recipes": "anvilcraft_pigsplus:grid_adapter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

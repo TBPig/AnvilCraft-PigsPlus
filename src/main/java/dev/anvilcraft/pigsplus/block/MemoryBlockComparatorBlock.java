@@ -1,6 +1,5 @@
 package dev.anvilcraft.pigsplus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.piston.IMoveableEntityBlock;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.anvilcraft.lib.v2.util.Util;
@@ -29,7 +28,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
@@ -74,11 +72,6 @@ public class MemoryBlockComparatorBlock extends BetterBaseEntityBlock implements
                 .setValue(PRECISE, false)
                 .setValue(POWERED, false)
         );
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(MemoryBlockComparatorBlock::new);
     }
 
     @Override
@@ -263,7 +256,7 @@ public class MemoryBlockComparatorBlock extends BetterBaseEntityBlock implements
     }
 
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
         return direction != (state.getValue(FACING).getOpposite());
     }
 

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/redstone_wire_2"
+        "recipes": "anvilcraft_pigsplus:stonecutting/redstone_wire_2"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

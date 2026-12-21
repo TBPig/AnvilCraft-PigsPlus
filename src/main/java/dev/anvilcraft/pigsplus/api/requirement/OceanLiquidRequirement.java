@@ -37,9 +37,9 @@ public class OceanLiquidRequirement extends ReformerRequirement {
     @Override
     public Component getDescription() {
         Fluid fluid = BuiltInRegistries.FLUID.getValue(this.fluid);
-        Component fluidName = fluid.isSame(Fluids.EMPTY)
+        Component fluidName = fluid == Fluids.EMPTY
             ? Component.literal(this.fluid.toString())
-            : fluid.getFluidType().getDescription();
+            : fluid.getDescription();
         return this.text("requirement.anvilcraft_pigsplus.ocean_liquid", fluidName);
     }
 

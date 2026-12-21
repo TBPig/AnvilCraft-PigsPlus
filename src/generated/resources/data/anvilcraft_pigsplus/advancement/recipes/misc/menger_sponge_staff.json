@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:menger_sponge_staff"
+        "recipes": "anvilcraft_pigsplus:menger_sponge_staff"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

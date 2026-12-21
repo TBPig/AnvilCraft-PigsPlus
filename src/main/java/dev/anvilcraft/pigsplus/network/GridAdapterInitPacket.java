@@ -29,7 +29,7 @@ public record GridAdapterInitPacket(int value, int max) implements IClientboundP
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().screen instanceof GridAdapterScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof GridAdapterScreen screen) {
             screen.initFromServer(this.value, this.max);
         }
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:celestial_reformer/decrease_liquid_coverage"
+        "recipes": "anvilcraft_pigsplus:celestial_reformer/decrease_liquid_coverage"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,26 +1,28 @@
 [versions]
-minecraft = "26.1.2"
-neoForge = "26.1.2.114"
-modDevGradle = "2.0.147"
+minecraft = "26.4.1"
+neoForge = "26.4.1.4-beta"
+modDevGradle = "2.0.151"
 lombok = "9.2.0"
-anvillib = "2.0.1+snapshot.755"
-anvilcraft = "1.6.1+build.3242"
-ageratum = "1.0.1+build.173"
-curios = "15.0.0+26.1.2"
-jei = "29.43.0.106"
-jade = "26.1.1+neoforge"
+anvillib = "2.0.1+snapshot.756"
+anvilcraft = "1.6.1+build.3244"
+ageratum = "1.0.1+build.177"
+curios = "18.0.0-beta.2+26.4"
+jei = "32.5.0.18"
+mezzConfig = "0.7.6"
+jade = "26.4.3+neoforge"
 
 [libraries]
-jei-common-api = { group = "mezz.jei", name = "jei-26.1.2-common-api", version.ref = "jei" }
-jei-forge-api = { group = "mezz.jei", name = "jei-26.1.2-neoforge-api", version.ref = "jei" }
-jei-forge = { group = "mezz.jei", name = "jei-26.1.2-neoforge", version.ref = "jei" }
+jei-common-api = { group = "mezz.jei", name = "jei-26.4.1-common-api", version.ref = "jei" }
+jei-forge-api = { group = "mezz.jei", name = "jei-26.4.1-neoforge-api", version.ref = "jei" }
+jei-forge = { group = "mezz.jei", name = "jei-26.4.1-neoforge", version.ref = "jei" }
+mezz-config = { group = "net.mezzdev.config", name = "mezz_config-26.4.1-neoforge", version.ref = "mezzConfig" }
 jade = { group = "maven.modrinth", name = "jade", version.ref = "jade" }
-anvilcraft = { group = "dev.dubhe", name = "anvilcraft-neoforge-26.1.2", version.ref = "anvilcraft" }
+anvilcraft = { group = "dev.dubhe", name = "anvilcraft-neoforge-26.4.1", version.ref = "anvilcraft" }
 curios = { group = "top.theillusivec4.curios", name = "curios-neoforge", version.ref = "curios" }
-ageratum = { group = "dev.anvilcraft.resource", name = "ageratum-neoforge-26.1.2", version.ref = "ageratum" }
-anvillib-recipe = { group = "dev.anvilcraft.lib", name = "anvillib-recipe-neoforge-26.1", version.ref = "anvillib" }
-anvillib-moveableEntityBlock = { group = "dev.anvilcraft.lib", name = "anvillib-moveable-entity-block-neoforge-26.1", version.ref = "anvillib" }
-anvillib = { group = "dev.anvilcraft.lib", name = "anvillib-neoforge-26.1", version.ref = "anvillib" }
+ageratum = { group = "dev.anvilcraft.resource", name = "ageratum-neoforge-26.4.1", version.ref = "ageratum" }
+anvillib-recipe = { group = "dev.anvilcraft.lib", name = "anvillib-recipe-neoforge-26.4", version.ref = "anvillib" }
+anvillib-moveableEntityBlock = { group = "dev.anvilcraft.lib", name = "anvillib-moveable-entity-block-neoforge-26.4", version.ref = "anvillib" }
+anvillib = { group = "dev.anvilcraft.lib", name = "anvillib-neoforge-26.4", version.ref = "anvillib" }
 
 [plugins]
 modDevGradle = { id = "net.neoforged.moddev", version.ref = "modDevGradle" }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/redstone_conduit_block"
+        "recipes": "anvilcraft_pigsplus:stonecutting/redstone_conduit_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

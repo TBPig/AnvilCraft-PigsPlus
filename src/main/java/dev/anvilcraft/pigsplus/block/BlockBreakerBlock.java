@@ -150,7 +150,7 @@ public class BlockBreakerBlock extends BlockDevourerBlock {
         List<ResourceHandler<ItemResource>> itemHandlerList,
         BlockPos outputPos
     ) {
-        Vec3 center = outputPos.getCenter();
+        Vec3 center = Vec3.atCenterOf(outputPos);
         AABB aabb = new AABB(center.add(-0.125, -0.125, -0.125), center.add(0.125, 0.125, 0.125));
         final boolean dropOriginalPlace = !level.noCollision(aabb);
 

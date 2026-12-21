@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:experience_interface"
+        "recipes": "anvilcraft_pigsplus:experience_interface"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

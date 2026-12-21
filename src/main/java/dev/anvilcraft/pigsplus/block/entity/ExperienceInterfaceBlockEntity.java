@@ -99,7 +99,7 @@ public class ExperienceInterfaceBlockEntity extends BlockEntity implements MenuP
             transaction.commit();
         }
         player.giveExperiencePoints(ExpUtil.getXpFromFluid(amount) * (absorb ? -1 : 1));
-        Vec3 center = this.getBlockPos().getCenter();
+        Vec3 center = Vec3.atCenterOf(this.getBlockPos());
         Vec3 position = player.position();
         int particles = Math.min(10, amount / Math.max(1, CONFIG.electricEnchantingTable.fluidComsumeSpeed));
         for (int i = 0; i < particles; i++) {

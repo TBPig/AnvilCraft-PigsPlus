@@ -56,7 +56,7 @@ public class SoulVineGrowthRecipeLoader {
         SoulVineGrowthRecipe.builder()
             .requires(Items.ENDER_EYE)
             .requires(Items.GHAST_TEAR)
-            .requires(provider.getItems(), Tags.Items.GLASS_BLOCKS_COLORLESS, 18)
+            .requires(provider.getItems(), Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item(), 18)
             .result(Items.END_CRYSTAL, 4)
             .save(provider);
         SoulVineGrowthRecipe.builder()

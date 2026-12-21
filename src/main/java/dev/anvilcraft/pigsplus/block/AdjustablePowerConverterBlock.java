@@ -1,6 +1,5 @@
 package dev.anvilcraft.pigsplus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.pigsplus.block.entity.AdjustablePowerConverterBlockEntity;
 import dev.anvilcraft.pigsplus.init.AddonBlockEntities;
 import dev.anvilcraft.pigsplus.init.AddonMenuTypes;
@@ -20,7 +19,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -45,11 +43,6 @@ public class AdjustablePowerConverterBlock extends BetterBaseEntityBlock impleme
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(AdjustablePowerConverterBlock::new);
-    }
-
-    @Override
     @SuppressWarnings({"UnreachableCode"})
     public InteractionResult use(
         BlockState state,
@@ -64,7 +57,7 @@ public class AdjustablePowerConverterBlock extends BetterBaseEntityBlock impleme
         }
         if (level.getBlockEntity(pos) instanceof AdjustablePowerConverterBlockEntity entity
             && player instanceof ServerPlayer serverPlayer) {
-            AddonMenuTypes.open(serverPlayer, entity, pos);
+            AddonMenuTypes.open(serverPlayer, entity);
             PacketDistributor.sendToPlayer(
                 serverPlayer,
                 new AdjustablePowerConverterInitPacket(entity.getPowerTarget(), AdjustablePowerConverterBlockEntity.getMaxPowerTarget())

@@ -1,6 +1,5 @@
 package dev.anvilcraft.pigsplus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.anvilcraft.pigsplus.block.entity.WirelessTransmitterBlockEntity;
 import dev.anvilcraft.pigsplus.init.AddonBlockEntities;
@@ -16,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -56,11 +54,6 @@ public class WirelessTransmitterBlock extends BetterBaseEntityBlock implements I
             .any()
             .setValue(FACING, Direction.NORTH)
             .setValue(OVERLOAD, true));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(WirelessTransmitterBlock::new);
     }
 
     @Override

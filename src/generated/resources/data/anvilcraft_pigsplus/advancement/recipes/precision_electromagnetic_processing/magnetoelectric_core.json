@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:precision_electromagnetic_processing/magnetoelectric_core"
+        "recipes": "anvilcraft_pigsplus:precision_electromagnetic_processing/magnetoelectric_core"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

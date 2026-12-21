@@ -5,7 +5,7 @@
 # Find more information on toml format here:  https://github.com/toml-lang/toml
 # The name of the mod loader type to load - for regular FML @Mod mods it should be javafml
 modLoader = "javafml" #mandatory
-# A version range to match for said mod loader - for regular FML @Mod it will be the the FML version. This is currently 47.
+# A version range to match for the mod loader
 loaderVersion = "${loader_version_range}" #mandatory
 # The license for you mod. This is mandatory metadata and allows for easier comprehension of your redistributive properties.
 # Review your options at https://choosealicense.com/. All rights reserved is the default copyright stance, and is thus the default here.
@@ -24,12 +24,11 @@ displayName = "${mod_name}" #mandatory
 #updateJSONURL="https://change.me.example.invalid/updates.json" #optional
 # A URL for the "homepage" for this mod, displayed in the mod UI
 displayURL = "https://docs.anvilcraft.dev/" #optional
-# A file name (in the root of the mod JAR) containing a logo for display
-#logoFile="anvilcraft_addon_template.png" #optional
+# A square icon in the root of the mod JAR
+iconFile = "pack.png"
 # A text field displayed in the mod UI
 #credits="" #optional
 # A text field displayed in the mod UI
-logoFile = "pack.png"
 authors = "${mod_authors}" #optional
 
 # The description text for the mod (multi line!) (#mandatory)
@@ -81,7 +80,7 @@ side = "BOTH"
 [[dependencies."${mod_id}"]]
 modId = "curios"
 type = "optional"
-versionRange = "[15.0.0,)"
+versionRange = "[18.0.0-beta.2,)"
 ordering = "AFTER"
 side = "BOTH"
 

@@ -15,7 +15,7 @@ import dev.dubhe.anvilcraft.block.entity.celestial.CelestialRefactorOption;
 import dev.dubhe.anvilcraft.block.entity.megastructure.BaseMegastructureHandler;
 import dev.dubhe.anvilcraft.block.entity.megastructure.IMegastructureHandler;
 import dev.dubhe.anvilcraft.recipe.sync.RecipesRecord;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -375,11 +375,11 @@ public abstract class ReformerHandler extends BaseMegastructureHandler {
      */
     private boolean hasFluidInInterfaces(CelestialForgingAnvilBlockEntity be, Identifier fluidId) {
         Fluid fluid = BuiltInRegistries.FLUID.getValue(fluidId);
-        if (fluid.isSame(Fluids.EMPTY)) return true;
+        if (fluid == Fluids.EMPTY) return true;
         for (CelestialForgingAnvilFluidInterfaceBlockEntity fluidInterface : this.findFluidInterfaces(be)) {
             ResourceHandler<FluidResource> handler = fluidInterface.getInternalFluidHandler();
             for (int tank = 0; tank < handler.size(); tank++) {
-                if (handler.getResource(tank).getFluid().isSame(fluid) && handler.getAmountAsLong(tank) > 0) return true;
+                if (handler.getResource(tank).getFluid() == fluid && handler.getAmountAsLong(tank) > 0) return true;
             }
         }
         return false;
@@ -485,14 +485,14 @@ public abstract class ReformerHandler extends BaseMegastructureHandler {
     private int consumeFluid(CelestialForgingAnvilBlockEntity be, Identifier fluidId, int limit) {
         if (limit <= 0) return 0;
         Fluid fluid = BuiltInRegistries.FLUID.getValue(fluidId);
-        if (fluid.isSame(Fluids.EMPTY)) return 0;
+        if (fluid == Fluids.EMPTY) return 0;
         int consumed = 0;
         try (Transaction transaction = Transaction.openRoot()) {
             for (CelestialForgingAnvilFluidInterfaceBlockEntity fluidInterface : this.findFluidInterfaces(be)) {
                 ResourceHandler<FluidResource> handler = fluidInterface.getInternalFluidHandler();
                 for (int tank = 0; tank < handler.size() && consumed < limit; tank++) {
                     FluidResource resource = handler.getResource(tank);
-                    if (!resource.getFluid().isSame(fluid)) continue;
+                    if (resource.getFluid() != fluid) continue;
                     consumed += handler.extract(tank, resource, limit - consumed, transaction);
                 }
                 if (consumed >= limit) break;
@@ -570,7 +570,7 @@ public abstract class ReformerHandler extends BaseMegastructureHandler {
      * 写入客户端同步标签，当前与存档序列化保持一致。
      */
     @Override
-    public void writeUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void writeUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         this.saveAdditional(output);
         tag.merge(output.buildResult());
@@ -580,7 +580,7 @@ public abstract class ReformerHandler extends BaseMegastructureHandler {
      * 读取客户端同步标签。
      */
     @Override
-    public void readUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void readUpdateTag(CompoundTag tag, HolderGetter.Provider registries) {
         this.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
     }
 }

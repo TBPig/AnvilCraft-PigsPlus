@@ -139,7 +139,7 @@ public enum CelestialReformerClientProvider implements IBlockComponentProvider {
                 var fluid = BuiltInRegistries.FLUID.getValue(requirement.resource());
                 yield Component.translatable(
                     "tooltip.anvilcraft_pigsplus.celestial_reformer.current.fluid",
-                    fluid.getFluidType().getDescription(),
+                    fluid.getDescription(),
                     current,
                     total
                 );

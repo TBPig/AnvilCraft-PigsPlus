@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:auto_royal_grindstone"
+        "recipes": "anvilcraft_pigsplus:auto_royal_grindstone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

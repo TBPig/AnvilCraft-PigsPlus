@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/tripwire_hook"
+        "recipes": "anvilcraft_pigsplus:stonecutting/tripwire_hook"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

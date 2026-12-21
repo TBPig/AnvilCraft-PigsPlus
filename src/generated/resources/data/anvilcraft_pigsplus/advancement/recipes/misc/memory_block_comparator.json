@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:memory_block_comparator"
+        "recipes": "anvilcraft_pigsplus:memory_block_comparator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

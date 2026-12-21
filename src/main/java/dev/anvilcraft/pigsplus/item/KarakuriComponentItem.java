@@ -4,7 +4,6 @@ import dev.anvilcraft.pigsplus.init.AddonItems;
 import dev.anvilcraft.pigsplus.util.MathUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -33,7 +32,7 @@ public class KarakuriComponentItem extends Item {
         if (itemEnchantments == null || itemEnchantments.isEmpty()) return;
 
         List<Holder<Enchantment>> enchantments = itemEnchantments.keySet().stream().toList();
-        float probability = Mth.clamp(PROBABILITY * enchantments.size(), 0f, 1f);
+        float probability = Math.clamp(PROBABILITY * enchantments.size(), 0f, 1f);
         int count = MathUtil.getCount(probability, itemStack.getCount(), level);
 
         // 生成灵媒部件

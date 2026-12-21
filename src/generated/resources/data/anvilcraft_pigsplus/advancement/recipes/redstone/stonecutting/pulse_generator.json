@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/pulse_generator"
+        "recipes": "anvilcraft_pigsplus:stonecutting/pulse_generator"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

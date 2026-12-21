@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:reverse_overflow_chute"
+        "recipes": "anvilcraft_pigsplus:reverse_overflow_chute"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

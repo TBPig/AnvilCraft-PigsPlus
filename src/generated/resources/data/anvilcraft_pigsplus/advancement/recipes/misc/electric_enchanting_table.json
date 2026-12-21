@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:electric_enchanting_table"
+        "recipes": "anvilcraft_pigsplus:electric_enchanting_table"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

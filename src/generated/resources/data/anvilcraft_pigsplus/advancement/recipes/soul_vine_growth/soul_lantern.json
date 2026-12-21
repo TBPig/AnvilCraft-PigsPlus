@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:soul_vine_growth/soul_lantern"
+        "recipes": "anvilcraft_pigsplus:soul_vine_growth/soul_lantern"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -2,7 +2,7 @@ package dev.anvilcraft.pigsplus.integration.jei.ingredient;
 
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -13,9 +13,10 @@ import java.util.List;
 
 public class ReformerConceptRenderer implements IIngredientRenderer<ReformerConcept> {
     @Override
+    @SuppressWarnings("removal")
     public void render(GuiGraphicsExtractor guiGraphics, ReformerConcept ingredient) {
         guiGraphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             ingredient.icon(),
             0,
             0,
@@ -26,12 +27,6 @@ public class ReformerConceptRenderer implements IIngredientRenderer<ReformerConc
             16,
             16
         );
-    }
-
-    @Override
-    @SuppressWarnings("removal")
-    public List<Component> getTooltip(ReformerConcept ingredient, TooltipFlag tooltipFlag) {
-        return this.getTooltip(ingredient, Item.TooltipContext.EMPTY, null, tooltipFlag);
     }
 
     @Override

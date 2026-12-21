@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:bulging/water_to_ender_pearl"
+        "recipes": "anvilcraft_pigsplus:bulging/water_to_ender_pearl"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

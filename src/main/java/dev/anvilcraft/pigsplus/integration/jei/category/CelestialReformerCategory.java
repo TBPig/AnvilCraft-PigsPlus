@@ -108,7 +108,7 @@ public class CelestialReformerCategory implements IRecipeCategory<RecipeHolder<C
         }
         for (CelestialReformerRecipe.FluidInput input : recipe.fluids()) {
             Fluid fluid = BuiltInRegistries.FLUID.getValue(input.fluid());
-            if (fluid.isSame(Fluids.EMPTY)) continue;
+            if (fluid == Fluids.EMPTY) continue;
             AddonJeiUtil.addFluidInputSlot(
                 builder,
                 getSlotX(slotIndex),

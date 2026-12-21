@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:chain_smithing_table"
+        "recipes": "anvilcraft_pigsplus:chain_smithing_table"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

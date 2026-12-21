@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:logic_alloy_block_from_ingots"
+        "recipes": "anvilcraft_pigsplus:logic_alloy_block_from_ingots"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

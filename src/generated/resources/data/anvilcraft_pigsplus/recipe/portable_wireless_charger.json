@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "anvilcraft:power_converter_big",
     "B": "anvilcraft_pigsplus:karakuri_component",

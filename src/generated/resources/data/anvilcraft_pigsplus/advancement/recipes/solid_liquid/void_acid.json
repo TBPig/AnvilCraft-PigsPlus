@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:solid_liquid/void_acid"
+        "recipes": "anvilcraft_pigsplus:solid_liquid/void_acid"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

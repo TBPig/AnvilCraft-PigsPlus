@@ -9,10 +9,10 @@ import dev.dubhe.anvilcraft.constant.Constant;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import dev.dubhe.anvilcraft.util.Callback;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -144,7 +144,7 @@ public class PortableWirelessChargerScreen extends AbstractContainerScreen<Porta
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && this.slider != null) {
+        if (event.isLeftMouse() && this.slider != null) {
             this.slider.onClick(event, doubleClick);
         }
         return super.mouseClicked(event, doubleClick);
@@ -152,7 +152,7 @@ public class PortableWirelessChargerScreen extends AbstractContainerScreen<Porta
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        if (event.button() == 0 && this.slider != null) {
+        if (event.isLeftMouse() && this.slider != null) {
             this.slider.onDrag(event, dragX, dragY);
         }
         return super.mouseDragged(event, dragX, dragY);
@@ -160,7 +160,7 @@ public class PortableWirelessChargerScreen extends AbstractContainerScreen<Porta
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0 && this.slider != null) {
+        if (event.isLeftMouse() && this.slider != null) {
             this.slider.onReleased();
         }
         return super.mouseReleased(event);
@@ -254,7 +254,7 @@ public class PortableWirelessChargerScreen extends AbstractContainerScreen<Porta
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
         guiGraphics.text(
             this.font,
@@ -271,10 +271,10 @@ public class PortableWirelessChargerScreen extends AbstractContainerScreen<Porta
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         guiGraphics.blit(
-            RenderPipelines.GUI_TEXTURED, BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256
+            GuiPipeline.TEXTURED, BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256
         );
     }
 

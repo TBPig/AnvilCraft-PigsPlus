@@ -1,6 +1,5 @@
 package dev.anvilcraft.pigsplus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.pigsplus.inventory.PigAnvilMenu;
 import dev.anvilcraft.pigsplus.util.AddonTriggerUtil;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
@@ -19,7 +18,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -27,7 +26,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -48,11 +46,6 @@ public class PigAnvilBlock extends BetterAnvilBlock implements IHammerRemovable 
     private static final VoxelShape X_AXIS_AABB = Shapes.or(BASE, X_LEG1, X_TOP);
     private static final VoxelShape Z_AXIS_AABB = Shapes.or(BASE, Z_LEG1, Z_TOP);
     public static final Component CONTAINER_TITLE = Component.translatable("container.repair");
-
-    @Override
-    public MapCodec<AnvilBlock> codec() {
-        return simpleCodec(PigAnvilBlock::new);
-    }
 
     public PigAnvilBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -89,21 +82,27 @@ public class PigAnvilBlock extends BetterAnvilBlock implements IHammerRemovable 
     @Override
     public void onLand(Level level, BlockPos pos, BlockState state, BlockState replaceableState, FallingBlockEntity fallingBlock) {
         if (!fallingBlock.isSilent()) {
-            level.playSound(null, pos, SoundEvents.PIG_AMBIENT_BABY.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            playAmbientSound(level, pos);
         }
     }
 
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         if (!level.isClientSide() && entity instanceof Player && level.getRandom().nextFloat() < 0.1f) {
-            level.playSound(null, pos, SoundEvents.PIG_AMBIENT_BABY.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            playAmbientSound(level, pos);
         }
         super.stepOn(level, pos, state, entity);
     }
 
+    private static void playAmbientSound(Level level, BlockPos pos) {
+        SoundEvents.BABY_PIG_SOUND_SET.ambientSound().ifPresent(sound ->
+            level.playSound(null, pos, sound.value(), SoundSource.BLOCKS, 1.0F, 1.0F));
+    }
+
     public static void damage(Level level, BlockPos pos) {
         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-        level.playSound(null, pos, SoundEvents.PIG_HURT_BABY.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        SoundEvents.BABY_PIG_SOUND_SET.hurtSound().ifPresent(sound ->
+            level.playSound(null, pos, sound.value(), SoundSource.BLOCKS, 1.0F, 1.0F));
         if (level.getRandom().nextDouble() < 0.1) {
             spawnPig(level, pos, 3);
         } else {
@@ -114,7 +113,7 @@ public class PigAnvilBlock extends BetterAnvilBlock implements IHammerRemovable 
     private static void spawnPig(Level level, BlockPos pos, int numPigs) {
         int spawned = 0;
         for (int i = 0; i < numPigs; i++) {
-            Pig result = EntityType.PIG.spawn((ServerLevel) level, null, null, pos, EntitySpawnReason.TRIGGERED, true, false);
+            Pig result = EntityTypes.PIG.spawn((ServerLevel) level, null, null, pos, EntitySpawnReason.TRIGGERED, true, false);
             if (result != null) {
                 level.gameEvent(null, GameEvent.ENTITY_PLACE, pos);
                 spawned++;

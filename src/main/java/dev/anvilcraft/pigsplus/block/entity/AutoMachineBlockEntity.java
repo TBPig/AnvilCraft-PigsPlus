@@ -10,12 +10,11 @@ import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -106,7 +105,7 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
             }
         } else {
             // 尝试向世界喷出物品
-            Vec3 center = this.getBlockPos().relative(direction).getCenter();
+            Vec3 center = Vec3.atCenterOf(this.getBlockPos().relative(direction));
             AABB aabb = new AABB(center.add(-0.125, -0.125, -0.125), center.add(0.125, 0.125, 0.125));
             if (!level.noCollision(aabb)) return false;
 
@@ -120,7 +119,7 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
 
     protected void spawnItemEntity(ItemStack stack) {
         if (stack.isEmpty()) return;
-        Vec3 center = this.getBlockPos().relative(this.getDirection()).getCenter();
+        Vec3 center = Vec3.atCenterOf(this.getBlockPos().relative(this.getDirection()));
         Vector3f step = this.getDirection().step();
         Level level = this.getLevel();
         if (level == null) return;
@@ -136,7 +135,7 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider provider) {
         return this.saveWithoutMetadata(provider);
     }
 
@@ -163,7 +162,7 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
                 strength++;
             }
         }
-        return Mth.clamp(strength, 0, 15);
+        return Math.clamp(strength, 0, 15);
     }
 
     @Override
@@ -198,7 +197,7 @@ public abstract class AutoMachineBlockEntity extends BaseMachineBlockEntity impl
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (this.level != null) {
-            ItemHandlerUtil.dropAllToPos(this.itemHandler, this.level, this.getPos().getCenter());
+            ItemHandlerUtil.dropAllToPos(this.itemHandler, this.level, Vec3.atCenterOf(this.getPos()));
         }
     }
 

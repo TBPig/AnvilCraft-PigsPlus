@@ -1,6 +1,5 @@
 package dev.anvilcraft.pigsplus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.pigsplus.block.entity.AutoRoyalSmithingTableBlockEntity;
 import dev.anvilcraft.pigsplus.init.AddonBlockEntities;
 import dev.anvilcraft.pigsplus.init.AddonMenuTypes;
@@ -12,7 +11,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -25,11 +23,6 @@ public class AutoRoyalSmithingTableBlock extends AutoMachineBlock {
 
     public AutoRoyalSmithingTableBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(AutoRoyalSmithingTableBlock::new);
     }
 
     @Override
@@ -52,7 +45,7 @@ public class AutoRoyalSmithingTableBlock extends AutoMachineBlock {
         if (blockEntity instanceof AutoRoyalSmithingTableBlockEntity entity) {
             if (player instanceof ServerPlayer serverPlayer) {
                 if (serverPlayer.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) return InteractionResult.PASS;
-                AddonMenuTypes.open(serverPlayer, entity, pos);
+                AddonMenuTypes.open(serverPlayer, entity);
                 PacketDistributor.sendToPlayer(serverPlayer, new MachineOutputDirectionPacket(entity.getDirection()));
             }
         }

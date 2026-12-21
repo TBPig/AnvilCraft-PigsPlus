@@ -1,5 +1,6 @@
 package dev.anvilcraft.pigsplus.client.event;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.anvilcraft.lib.v2.wheel.api.WheelMenuBuilder;
 import dev.anvilcraft.lib.v2.wheel.api.WheelMenuModel;
 import dev.anvilcraft.lib.v2.wheel.client.input.WheelScreenController;
@@ -20,7 +21,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = AnvilCraftPigsPlus.MOD_ID, value = Dist.CLIENT)
 public class GridAdapterWheelEventListener {
@@ -71,7 +71,7 @@ public class GridAdapterWheelEventListener {
 
     private static void processPress(Minecraft client, int action) {
         if (client.level == null) return;
-        if (action == GLFW.GLFW_RELEASE) {
+        if (action == InputConstants.RELEASE) {
             if (keyWasDown) {
                 CONTROLLER.onHoldKeyReleased();
             }
@@ -80,8 +80,8 @@ public class GridAdapterWheelEventListener {
             wheelCache = null;
             return;
         }
-        if (Minecraft.getInstance().screen != null) return;
-        if (action == GLFW.GLFW_PRESS && !keyWasDown) {
+        if (Minecraft.getInstance().gui.screen() != null) return;
+        if (action == InputConstants.PRESS && !keyWasDown) {
             keyTime = client.level.getGameTime();
         }
     }

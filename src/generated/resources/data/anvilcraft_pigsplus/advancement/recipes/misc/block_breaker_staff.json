@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:block_breaker_staff"
+        "recipes": "anvilcraft_pigsplus:block_breaker_staff"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

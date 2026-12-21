@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:redstone_conduit_block"
+        "recipes": "anvilcraft_pigsplus:redstone_conduit_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

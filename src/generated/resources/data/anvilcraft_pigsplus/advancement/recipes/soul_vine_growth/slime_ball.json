@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:soul_vine_growth/slime_ball"
+        "recipes": "anvilcraft_pigsplus:soul_vine_growth/slime_ball"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -49,7 +49,7 @@ public class BlockBreakerStaffItem extends Item {
         if (collectDrops) {
             Inventory inventory = player.getInventory();
             for (ItemStack drop : result.drops()) {
-                insertOrDrop(level, pos.getCenter(), inventory, drop);
+                insertOrDrop(level, Vec3.atCenterOf(pos), inventory, drop);
             }
         }
         return durabilityCost;

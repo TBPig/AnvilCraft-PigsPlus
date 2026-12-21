@@ -29,7 +29,7 @@ public record AdjustablePowerConverterInitPacket(int value, int max) implements 
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().screen instanceof AdjustablePowerConverterScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof AdjustablePowerConverterScreen screen) {
             screen.initFromServer(this.value, this.max);
         }
     }

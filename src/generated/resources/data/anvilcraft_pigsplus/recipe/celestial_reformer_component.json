@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "K": "anvilcraft_pigsplus:karakuri_component",
     "T": "anvilcraft:transcendium_ingot"

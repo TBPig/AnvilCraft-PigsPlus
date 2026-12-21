@@ -62,7 +62,7 @@ public class VanillaRecipesLoader {
         cutting(provider, RecipeCategory.REDSTONE, AddonItems.LOGIC_ALLOY_INGOT, ModItems.CIRCUIT_BOARD, 8);
         cutting(provider, RecipeCategory.REDSTONE, AddonItems.LOGIC_ALLOY_INGOT, ModItems.PROCESSOR, 4);
         SingleItemRecipeBuilder.stonecutting(
-                Ingredient.of(AddonItems.LOGIC_ALLOY_NUGGET),
+                Ingredient.of(AddonItems.LOGIC_ALLOY_NUGGET.get()),
                 RecipeCategory.REDSTONE,
                 ModBlocks.REDSTONE_WIRE,
                 32

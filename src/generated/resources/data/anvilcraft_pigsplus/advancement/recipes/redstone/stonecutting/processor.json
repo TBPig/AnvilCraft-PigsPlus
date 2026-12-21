@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/processor"
+        "recipes": "anvilcraft_pigsplus:stonecutting/processor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

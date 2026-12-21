@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     "anvilcraft:anvil_hammer",
     "anvilcraft_pigsplus:block_breaker"

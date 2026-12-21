@@ -4,14 +4,13 @@ import dev.anvilcraft.pigsplus.inventory.AutoRoyalSmithingMenu;
 import dev.dubhe.anvilcraft.constant.Constant;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.SmithingTemplateItem;
 
 import java.util.List;
@@ -30,16 +29,20 @@ public class AutoRoyalSmithingScreen extends AbstractContainerScreen<AutoRoyalSm
     private static final List<Identifier> EMPTY_SLOT_SMITHING_TEMPLATES =
         List.of(EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM, EMPTY_SLOT_SMITHING_TEMPLATE_NETHERITE_UPGRADE);
 
-    private final CyclingSlotBackground templateIcon = new CyclingSlotBackground(AutoRoyalSmithingMenu.TE_INVENTORY_FIRST_SLOT_INDEX);
-    private final CyclingSlotBackground baseIcon = new CyclingSlotBackground(AutoRoyalSmithingMenu.TE_INVENTORY_FIRST_SLOT_INDEX + 1);
-    private final CyclingSlotBackground additionalIcon = new CyclingSlotBackground(AutoRoyalSmithingMenu.TE_INVENTORY_FIRST_SLOT_INDEX + 2);
+    private static final int TEMPLATE_SLOT = AutoRoyalSmithingMenu.TE_INVENTORY_FIRST_SLOT_INDEX;
+    private static final int BASE_SLOT = TEMPLATE_SLOT + 1;
+    private static final int ADDITION_SLOT = TEMPLATE_SLOT + 2;
+
+    private final CyclingSlotBackground templateIcon = new CyclingSlotBackground(TEMPLATE_SLOT);
+    private final CyclingSlotBackground baseIcon = new CyclingSlotBackground(BASE_SLOT);
+    private final CyclingSlotBackground additionalIcon = new CyclingSlotBackground(ADDITION_SLOT);
 
     public AutoRoyalSmithingScreen(AutoRoyalSmithingMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
@@ -62,26 +65,21 @@ public class AutoRoyalSmithingScreen extends AbstractContainerScreen<AutoRoyalSm
     }
 
     private Optional<SmithingTemplateItem> getTemplateItem() {
-        ItemStack itemStack = this.menu.getSlot(AutoRoyalSmithingMenu.TE_INVENTORY_FIRST_SLOT_INDEX).getItem();
-        Item item;
-        if (!itemStack.isEmpty() && (item = itemStack.getItem()) instanceof SmithingTemplateItem) {
-            SmithingTemplateItem smithingTemplateItem = (SmithingTemplateItem) item;
-            return Optional.of(smithingTemplateItem);
-        }
-        return Optional.empty();
+        return this.menu.getSlot(TEMPLATE_SLOT).getItem().getItem() instanceof SmithingTemplateItem template
+            ? Optional.of(template) : Optional.empty();
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
-        this.extractOnboardingTooltips(graphics, mouseX, mouseY);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        this.extractOnboardingTooltips(graphics, graphics.mouseX(), graphics.mouseY());
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             BACKGROUND,
             this.leftPos,
             this.topPos,
@@ -94,36 +92,24 @@ public class AutoRoyalSmithingScreen extends AbstractContainerScreen<AutoRoyalSm
         );
 
         // 渲染槽位背景图标
-        this.templateIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.baseIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.additionalIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
+        this.templateIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
+        this.baseIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
+        this.additionalIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
     }
-
 
     private void extractOnboardingTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Optional<Component> optional = Optional.empty();
         if (this.hasRecipeError() && this.isHovering(83, 48, 16, 16, mouseX, mouseY)) {
             optional = Optional.of(ERROR_TOOLTIP);
         }
-        if (this.hoveredSlot != null) {
-            ItemStack itemStack = this.menu.getSlot(0).getItem();
-            ItemStack itemStack2 = this.hoveredSlot.getItem();
-            if (itemStack.isEmpty()) {
-                if (this.hoveredSlot.index == 0) {
-                    optional = Optional.of(MISSING_TEMPLATE_TOOLTIP);
-                }
-            } else {
-                Item item = itemStack.getItem();
-                if (item instanceof SmithingTemplateItem smithingTemplateItem) {
-                    if (itemStack2.isEmpty()) {
-                        if (this.hoveredSlot.index == 1) {
-                            optional = Optional.of(smithingTemplateItem.getBaseSlotDescription());
-                        } else if (this.hoveredSlot.index == 2) {
-                            optional = Optional.of(smithingTemplateItem.getAdditionSlotDescription());
-                        }
-                    }
-                }
-            }
+        Slot hoveredSlot = this.getRawHoveredSlot();
+        if (hoveredSlot != null && !hoveredSlot.hasItem()) {
+            optional = switch (hoveredSlot.index) {
+                case TEMPLATE_SLOT -> Optional.of(MISSING_TEMPLATE_TOOLTIP);
+                case BASE_SLOT -> this.getTemplateItem().map(SmithingTemplateItem::getBaseSlotDescription);
+                case ADDITION_SLOT -> this.getTemplateItem().map(SmithingTemplateItem::getAdditionSlotDescription);
+                default -> optional;
+            };
         }
         optional.ifPresent(component -> graphics.setTooltipForNextFrame(
             this.font,
@@ -134,11 +120,9 @@ public class AutoRoyalSmithingScreen extends AbstractContainerScreen<AutoRoyalSm
     }
 
     private boolean hasRecipeError() {
-        // 检查是否有模板、基础物品和材料，但没有结果
-        boolean hasTemplate = !this.menu.getSlot(0).getItem().isEmpty();
-        boolean hasBase = !this.menu.getSlot(1).getItem().isEmpty();
-        boolean hasAddition = !this.menu.getSlot(2).getItem().isEmpty();
-
-        return hasTemplate && hasBase && hasAddition && this.menu.getResultSlot().getItem().isEmpty();
+        return this.menu.getSlot(TEMPLATE_SLOT).hasItem()
+            && this.menu.getSlot(BASE_SLOT).hasItem()
+            && this.menu.getSlot(ADDITION_SLOT).hasItem()
+            && !this.menu.getResultSlot().hasItem();
     }
 }

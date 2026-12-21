@@ -19,6 +19,7 @@ dependencies {
     compileOnlyApi(libs.jei.common.api) { transitive = false }
     compileOnlyApi(libs.jei.forge.api) { transitive = false }
     implementation(libs.jei.forge) { transitive = false }
+    runtimeOnly(libs.mezz.config)
 
     // Jade
     implementation(libs.jade)

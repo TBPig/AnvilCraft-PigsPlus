@@ -173,7 +173,7 @@ public class AddonItems {
             .define('A', AddonItems.KARAKURI_COMPONENT)
             .define('B', ModItems.MULTIPHASE_MATTER)
             .define('C', AddonBlocks.ADJUSTABLE_POWER_CONVERTER)
-            .define('D', Items.LIGHTNING_ROD)
+            .define('D', Items.LIGHTNING_ROD.weathering().unaffected())
             .unlockedBy(
                 AnvilCraftDatagen.hasItem(AddonItems.KARAKURI_COMPONENT),
                 AnvilCraftDatagen.has(provider.getItems(), AddonItems.KARAKURI_COMPONENT)

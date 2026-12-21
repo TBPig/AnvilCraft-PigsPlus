@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:special_celestial_body/fulgora"
+        "recipes": "anvilcraft_pigsplus:special_celestial_body/fulgora"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:beam_casting/beam_heat_converter"
+        "recipes": "anvilcraft_pigsplus:beam_casting/beam_heat_converter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

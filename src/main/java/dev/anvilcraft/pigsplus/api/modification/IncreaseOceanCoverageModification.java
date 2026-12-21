@@ -46,9 +46,9 @@ public class IncreaseOceanCoverageModification extends ReformerModification {
     @Override
     public Component getDescription() {
         Fluid fluid = BuiltInRegistries.FLUID.getValue(this.oceanFluid);
-        Component fluidName = fluid.isSame(Fluids.EMPTY)
+        Component fluidName = fluid == Fluids.EMPTY
             ? Component.literal(this.oceanFluid.toString())
-            : fluid.getFluidType().getDescription();
+            : fluid.getDescription();
         return this.text("modification.anvilcraft_pigsplus.increase_ocean_coverage", fluidName);
     }
 

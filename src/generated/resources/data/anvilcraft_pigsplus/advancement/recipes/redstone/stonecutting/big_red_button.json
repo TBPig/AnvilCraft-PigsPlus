@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/big_red_button"
+        "recipes": "anvilcraft_pigsplus:stonecutting/big_red_button"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

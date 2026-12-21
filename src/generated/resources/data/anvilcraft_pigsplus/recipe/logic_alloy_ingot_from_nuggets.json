@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "X": "anvilcraft_pigsplus:logic_alloy_nugget"
   },

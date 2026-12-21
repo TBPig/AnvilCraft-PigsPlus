@@ -1,6 +1,5 @@
 package dev.anvilcraft.pigsplus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.pigsplus.block.entity.ElectricEnchantingTableBlockEntity;
 import dev.anvilcraft.pigsplus.init.AddonBlockEntities;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
@@ -11,6 +10,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -57,11 +57,6 @@ public class ElectricEnchantingTableBlock extends BaseEntityBlock implements IHa
             .any()
             .setValue(POWERED, false)
             .setValue(OVERLOAD, true));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(ElectricEnchantingTableBlock::new);
     }
 
     @Override
@@ -172,7 +167,7 @@ public class ElectricEnchantingTableBlock extends BaseEntityBlock implements IHa
                         int extracted = table.getFilteredItemStackHandler().extract(2, resourceIn, Integer.MAX_VALUE, transaction);
                         if (extracted == 0) return super.useItemOn(stack, state, level, pos, player, hand, hit);
                         transaction.commit();
-                        player.getInventory().placeItemBackInInventory(resourceIn.toStack(extracted));
+                        player.getInventory().placeItemBackInInventory(resourceIn.toStack(extracted), Prediction.SERVER_ONLY);
                         level.playSound(
                             null,
                             pos,

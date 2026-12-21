@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -134,7 +134,7 @@ public class AutoAnvilDropperBlockEntity extends BlockEntity implements MenuProv
 
     private void triggerAnvilLanding(ServerLevel level) {
         BlockPos landingPos = this.getAnvilLandingPos(level);
-        FallingBlockEntity anvil = new FallingBlockEntity(EntityType.FALLING_BLOCK, level);
+        FallingBlockEntity anvil = new FallingBlockEntity(EntityTypes.FALLING_BLOCK, level);
         CompoundTag anvilTag = new CompoundTag();
         anvilTag.put("BlockState", NbtUtils.writeBlockState(Blocks.ANVIL.defaultBlockState()));
         anvil.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), anvilTag));

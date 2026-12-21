@@ -60,8 +60,8 @@ public class AutoRoyalGrindstoneMenu extends AutoMachineMenu {
 
     protected void addMachine() {
         ItemStacksResourceHandler handler = this.blockEntity.getItemHandler();
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 15, 33));
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 1, 35, 21));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 15, 33, Slot.Section.INPUT));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 1, 35, 21, Slot.Section.INPUT));
     }
 
     protected void onChanged() {

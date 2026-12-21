@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:celestial_reformer/void_wasteland"
+        "recipes": "anvilcraft_pigsplus:celestial_reformer/void_wasteland"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

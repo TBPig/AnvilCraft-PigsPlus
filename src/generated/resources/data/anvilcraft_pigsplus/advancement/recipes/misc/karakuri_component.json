@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:karakuri_component"
+        "recipes": "anvilcraft_pigsplus:karakuri_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:soul_vine_growth/hardened_resin"
+        "recipes": "anvilcraft_pigsplus:soul_vine_growth/hardened_resin"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:celestial_reformer_component"
+        "recipes": "anvilcraft_pigsplus:celestial_reformer_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

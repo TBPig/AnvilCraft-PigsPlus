@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:adjustable_power_converter"
+        "recipes": "anvilcraft_pigsplus:adjustable_power_converter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

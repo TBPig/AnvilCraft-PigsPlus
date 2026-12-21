@@ -9,19 +9,19 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.advancements.criterion.PlayerTrigger;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.triggers.PlayerTrigger;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 
 public class AddonAdvancementHandler {
     public static final AdvancementHolder ROOT = Advancement.Builder.advancement()
-        .display(
-            AddonBlocks.PIG_ANVIL,
+        .rootDisplay(
+            AddonBlocks.PIG_ANVIL.asItem(),
             Component.translatable("advancements.anvilcraft_pigsplus.root.title"),
             Component.translatable("advancements.anvilcraft_pigsplus.root.description"),
-            Identifier.withDefaultNamespace("textures/gui/advancements/backgrounds/stone.png"),
+            Identifier.withDefaultNamespace("gui/advancements/backgrounds/stone"),
             AdvancementType.TASK,
             false,
             true,
@@ -33,10 +33,9 @@ public class AddonAdvancementHandler {
     public static final AdvancementHolder PIG_ANVIL_ONE = Advancement.Builder.advancement()
         .parent(ROOT)
         .display(
-            AddonBlocks.PIG_ANVIL,
+            AddonBlocks.PIG_ANVIL.asItem(),
             Component.translatable("advancements.anvilcraft_pigsplus.pig_anvil_one.title"),
             Component.translatable("advancements.anvilcraft_pigsplus.pig_anvil_one.description"),
-            null,
             AdvancementType.TASK,
             true,
             true,
@@ -51,7 +50,6 @@ public class AddonAdvancementHandler {
             Items.COOKED_PORKCHOP,
             Component.translatable("advancements.anvilcraft_pigsplus.triple_big_pig.title"),
             Component.translatable("advancements.anvilcraft_pigsplus.triple_big_pig.description"),
-            null,
             AdvancementType.TASK,
             true,
             true,
@@ -63,10 +61,9 @@ public class AddonAdvancementHandler {
     public static final AdvancementHolder KARAKURI_COMPONENT = Advancement.Builder.advancement()
         .parent(ROOT)
         .display(
-            AddonItems.KARAKURI_COMPONENT,
+            AddonItems.KARAKURI_COMPONENT.asItem(),
             Component.translatable("advancements.anvilcraft_pigsplus.karakuri_component.title"),
             Component.translatable("advancements.anvilcraft_pigsplus.karakuri_component.description"),
-            null,
             AdvancementType.TASK,
             true,
             true,
@@ -78,10 +75,9 @@ public class AddonAdvancementHandler {
     public static final AdvancementHolder AUTO_MACHINE = Advancement.Builder.advancement()
         .parent(KARAKURI_COMPONENT)
         .display(
-            AddonBlocks.AUTO_ROYAL_SMITHING_TABLE_BLOCK,
+            AddonBlocks.AUTO_ROYAL_SMITHING_TABLE_BLOCK.asItem(),
             Component.translatable("advancements.anvilcraft_pigsplus.auto_machine.title"),
             Component.translatable("advancements.anvilcraft_pigsplus.auto_machine.description"),
-            null,
             AdvancementType.TASK,
             true,
             true,
@@ -105,10 +101,9 @@ public class AddonAdvancementHandler {
     public static final AdvancementHolder SPIRITUAL_COMPONENT = Advancement.Builder.advancement()
         .parent(KARAKURI_COMPONENT)
         .display(
-            AddonItems.SPIRITUAL_COMPONENT,
+            AddonItems.SPIRITUAL_COMPONENT.asItem(),
             Component.translatable("advancements.anvilcraft_pigsplus.spiritual_component.title"),
             Component.translatable("advancements.anvilcraft_pigsplus.spiritual_component.description"),
-            null,
             AdvancementType.GOAL,
             true,
             true,
@@ -120,10 +115,9 @@ public class AddonAdvancementHandler {
     public static final AdvancementHolder ELECTRIC_ENCHANTING_TABLE = Advancement.Builder.advancement()
         .parent(SPIRITUAL_COMPONENT)
         .display(
-            AddonBlocks.ELECTRIC_ENCHANTING_TABLE_BLOCK,
+            AddonBlocks.ELECTRIC_ENCHANTING_TABLE_BLOCK.asItem(),
             Component.translatable("advancements.anvilcraft_pigsplus.electric_enchanting_table.title"),
             Component.translatable("advancements.anvilcraft_pigsplus.electric_enchanting_table.description"),
-            null,
             AdvancementType.TASK,
             true,
             true,

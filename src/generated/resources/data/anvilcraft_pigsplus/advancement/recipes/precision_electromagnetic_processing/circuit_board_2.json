@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:precision_electromagnetic_processing/circuit_board_2"
+        "recipes": "anvilcraft_pigsplus:precision_electromagnetic_processing/circuit_board_2"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

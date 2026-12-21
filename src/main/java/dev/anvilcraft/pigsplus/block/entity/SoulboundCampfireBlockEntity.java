@@ -3,7 +3,7 @@ package dev.anvilcraft.pigsplus.block.entity;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -153,7 +153,7 @@ public class SoulboundCampfireBlockEntity extends BlockEntity implements Clearab
                 continue;
             }
             changed = true;
-            campfire.cookingProgress[i] = Mth.clamp(
+            campfire.cookingProgress[i] = Math.clamp(
                 campfire.cookingProgress[i] - BURN_COOL_SPEED,
                 0,
                 campfire.cookingTime[i]
@@ -378,7 +378,7 @@ public class SoulboundCampfireBlockEntity extends BlockEntity implements Clearab
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

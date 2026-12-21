@@ -5,7 +5,6 @@ import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.redstone.Orientation;
@@ -73,7 +72,7 @@ public class RedstoneConduitBlock extends Block implements IHammerRemovable {
 
         this.shouldSignal = true;
 
-        int clamped = Mth.clamp(pow, Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX);
+        int clamped = Math.clamp(pow, Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX);
         BlockState state = level.getBlockState(pos);
         if (state.getValue(POWER) != clamped) {
             level.setBlock(pos, state.setValue(POWER, clamped), Block.UPDATE_ALL);

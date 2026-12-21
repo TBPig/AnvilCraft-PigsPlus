@@ -15,6 +15,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -67,14 +68,15 @@ public class WirelessTransmitterBlockItem extends BlockItem {
     }
 
     @Override
-    protected boolean updateCustomBlockEntityTag(
-        BlockPos pos,
+    public void onBlockPlacedBy(
+        BlockPlaceContext context,
         Level level,
+        BlockPos pos,
+        BlockState state,
         @Nullable Player player,
-        ItemStack stack,
-        BlockState state
+        ItemStack stack
     ) {
-        if (level.isClientSide()) return false;
+        if (level.isClientSide()) return;
         if (!hasDataStored(stack)) {
             if (player != null) {
                 player.sendOverlayMessage(
@@ -82,7 +84,7 @@ public class WirelessTransmitterBlockItem extends BlockItem {
                         .withStyle(ChatFormatting.RED)
                 );
             }
-            return false;
+            return;
         }
         BlockEntity entity = level.getBlockEntity(pos);
         if (entity instanceof WirelessTransmitterBlockEntity transmitter) {
@@ -90,11 +92,8 @@ public class WirelessTransmitterBlockItem extends BlockItem {
             int result = transmitter.setTargetPos(target);
             if (result != WirelessTransmitterBlockEntity.TARGET_VALID) {
                 showTargetFailure(player, result);
-                return false;
             }
-            return true;
         }
-        return super.updateCustomBlockEntityTag(pos, level, player, stack, state);
     }
 
     @Override

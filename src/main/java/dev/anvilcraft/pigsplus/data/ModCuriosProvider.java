@@ -1,6 +1,5 @@
 package dev.anvilcraft.pigsplus.data;
 
-import dev.anvilcraft.pigsplus.AnvilCraftPigsPlus;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import top.theillusivec4.curios.api.CuriosDataProvider;
@@ -12,7 +11,7 @@ public class ModCuriosProvider extends CuriosDataProvider {
         PackOutput output,
         CompletableFuture<HolderLookup.Provider> registries
     ) {
-        super(AnvilCraftPigsPlus.MOD_ID, output, registries);
+        super(output, registries);
     }
 
     @Override

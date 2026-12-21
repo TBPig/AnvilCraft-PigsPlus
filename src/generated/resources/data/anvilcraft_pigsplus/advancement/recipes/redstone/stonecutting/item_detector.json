@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/item_detector"
+        "recipes": "anvilcraft_pigsplus:stonecutting/item_detector"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

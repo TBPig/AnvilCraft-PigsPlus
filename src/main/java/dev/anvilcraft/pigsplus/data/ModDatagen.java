@@ -11,15 +11,11 @@ import dev.anvilcraft.pigsplus.data.tags.BlockTagLoader;
 import dev.anvilcraft.pigsplus.data.tags.EnchantmentTagLoader;
 import dev.anvilcraft.pigsplus.data.tags.ItemTagLoader;
 import dev.anvilcraft.pigsplus.init.enchantment.AddonEnchantments;
-import net.minecraft.core.HolderLookup;
+import dev.anvilcraft.pigsplus.integration.curios.CuriosCompat;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-
-import java.util.concurrent.CompletableFuture;
 
 import static dev.anvilcraft.pigsplus.AnvilCraftPigsPlus.REGISTRATE;
 
@@ -42,12 +38,10 @@ public class ModDatagen {
 
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Client event) {
-        DataGenerator generator = event.getGenerator();
-        PackOutput packOutput = generator.getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-
-        generator.addProvider(true, new AddonParticleDescriptionProvider(packOutput));
-        generator.addProvider(true, new ModCuriosProvider(packOutput, lookupProvider));
+        event.addProvider(AddonParticleDescriptionProvider::new);
+        if (CuriosCompat.isLoaded()) {
+            event.addProvider(ModCuriosProvider::new);
+        }
 
         IntegrationHook.setEvent(event);
     }

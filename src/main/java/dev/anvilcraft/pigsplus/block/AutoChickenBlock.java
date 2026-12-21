@@ -77,7 +77,7 @@ public class AutoChickenBlock extends Block implements IHammerRemovable {
         }
         // 在方块下方生成一个鸡蛋掉落物
         ItemStack itemStack = new ItemStack(Items.EGG);
-        Vec3 itemPos = pos.below().getCenter();
+        Vec3 itemPos = Vec3.atCenterOf(pos.below());
         level.addFreshEntity(
             new ItemEntity(
                 level,

@@ -7,7 +7,7 @@ import dev.anvilcraft.lib.v2.config.Config;
 import dev.anvilcraft.pigsplus.AnvilCraftPigsPlus;
 import net.neoforged.fml.config.ModConfig;
 
-@Config(name = AnvilCraftPigsPlus.MOD_ID, type = ModConfig.Type.SERVER)
+@Config(name = AnvilCraftPigsPlus.MOD_ID, type = ModConfig.Type.SYNCED)
 public class AddonServerConfig {
     // 自动机器
     @Comment("Maximum cooldown time of auto machine (in ticks)")

@@ -21,7 +21,6 @@ import dev.anvilcraft.pigsplus.inventory.ExperienceInterfaceMenu;
 import dev.anvilcraft.pigsplus.inventory.GridAdapterMenu;
 import dev.anvilcraft.pigsplus.inventory.PortableSilencerMenu;
 import dev.anvilcraft.pigsplus.inventory.PortableWirelessChargerMenu;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
@@ -30,7 +29,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import static dev.anvilcraft.pigsplus.AnvilCraftPigsPlus.MOD_ID;
 import static dev.anvilcraft.pigsplus.AnvilCraftPigsPlus.REGISTRATE;
-
 
 public class AddonMenuTypes {
     public static final DeferredRegister<MenuType<?>> MENU_TYPES =
@@ -109,9 +107,5 @@ public class AddonMenuTypes {
 
     public static void open(ServerPlayer player, MenuProvider provider) {
         player.openMenu(provider);
-    }
-
-    public static void open(ServerPlayer player, MenuProvider provider, BlockPos pos) {
-        player.openMenu(provider, pos);
     }
 }

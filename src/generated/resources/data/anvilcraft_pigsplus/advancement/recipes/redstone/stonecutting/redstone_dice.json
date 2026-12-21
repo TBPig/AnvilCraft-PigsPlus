@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/redstone_dice"
+        "recipes": "anvilcraft_pigsplus:stonecutting/redstone_dice"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     "anvilcraft_pigsplus:chaotic_raw_ore_block"
   ],

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:time_warp/budding_echo_shard"
+        "recipes": "anvilcraft_pigsplus:time_warp/budding_echo_shard"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:celestial_reformer/fast_rotation"
+        "recipes": "anvilcraft_pigsplus:celestial_reformer/fast_rotation"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

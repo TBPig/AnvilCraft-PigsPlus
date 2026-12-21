@@ -22,8 +22,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -69,9 +69,10 @@ public class AnvilCraftPigsPlusClient {
         );
 
     public AnvilCraftPigsPlusClient(IEventBus modBus, ModContainer container) {
-        modBus.addListener(RegisterParticleProvidersEvent.class, event ->
-            event.registerSpriteSet(AddonParticleTypes.EXP.get(), ExpParticle.Provider::new));
-        modBus.addListener(AnvilCraftPigsPlusClient::onRegisterFluidType);
+        var particles = DependentDeferredRegister.createParticleProviders(AnvilCraftPigsPlus.MOD_ID);
+        particles.registerSpriteRegistration(AddonParticleTypes.EXP, ExpParticle.Provider::new);
+        particles.register(modBus);
+        modBus.addListener(AnvilCraftPigsPlusClient::onRegisterFluid);
         modBus.addListener(AnvilCraftPigsPlusClient::onRegisterFluidModels);
         modBus.addListener(AnvilCraftPigsPlusClient::onRegisterBlockColors);
         RECIPE_COMPONENT_FACTORIES.register(modBus);
@@ -81,15 +82,15 @@ public class AnvilCraftPigsPlusClient {
         event.register(List.of(BlockTintSources.water()), AddonBlocks.BRASS_SINK.get());
     }
 
-    public static void onRegisterFluidType(RegisterClientExtensionsEvent e) {
-        e.registerFluidType(new ModClientFluidTypeExtensionImpl(0x1A0033, 0.8f), AddonFluids.VOID_ACID_TYPE);
+    public static void onRegisterFluid(RegisterClientExtensionsEvent event) {
+        event.registerFluid(new ModClientFluidTypeExtensionImpl(0x1A0033, 0.8f), AddonFluids.VOID_ACID);
     }
 
     private static void onRegisterFluidModels(RegisterFluidModelsEvent event) {
-        event.register(new FluidModel.Unbaked(
+        event.register(AddonFluids.VOID_ACID, new FluidModel.Unbaked(
             new Material(AnvilCraftPigsPlus.of("block/void_acid")),
             new Material(AnvilCraftPigsPlus.of("block/void_acid_flow")),
             null, state -> 0xFFFFFFFF
-        ), AddonFluids.VOID_ACID, AddonFluids.FLOWING_VOID_ACID);
+        ));
     }
 }

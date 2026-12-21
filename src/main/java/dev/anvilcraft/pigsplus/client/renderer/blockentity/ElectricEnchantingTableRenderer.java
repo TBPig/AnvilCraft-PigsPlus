@@ -54,7 +54,7 @@ public class ElectricEnchantingTableRenderer
         if (state.item.isEmpty()) return;
         poseStack.pushPose();
         poseStack.translate(0.5, 1.0, 0.5);
-        poseStack.mulPose(Axis.YP.rotation(state.rotation));
+        poseStack.rotate(Axis.YP, state.rotation);
         poseStack.scale(0.4F, 0.4F, 0.4F);
         state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();

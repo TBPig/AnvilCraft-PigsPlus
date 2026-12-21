@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:block_breaker"
+        "recipes": "anvilcraft_pigsplus:block_breaker"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

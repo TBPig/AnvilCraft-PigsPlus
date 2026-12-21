@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "E": "anvilcraft_pigsplus:ender_component",
     "I": "minecraft:iron_block",

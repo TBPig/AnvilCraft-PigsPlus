@@ -11,19 +11,18 @@ import dev.dubhe.anvilcraft.constant.SharedTextures;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -223,8 +222,8 @@ public class PortableSilencerScreen extends AbstractContainerScreen<PortableSile
             }
         }
 
-        this.leftScrollOff = Mth.clamp(this.leftScrollOff, 0, Math.max(0, this.filteredSounds.size() - VISIBLE_ROWS));
-        this.rightScrollOff = Mth.clamp(this.rightScrollOff, 0, Math.max(0, this.mutedSounds.size() - VISIBLE_ROWS));
+        this.leftScrollOff = Math.clamp(this.leftScrollOff, 0, Math.max(0, this.filteredSounds.size() - VISIBLE_ROWS));
+        this.rightScrollOff = Math.clamp(this.rightScrollOff, 0, Math.max(0, this.mutedSounds.size() - VISIBLE_ROWS));
     }
 
     private boolean matchesSearch(Identifier sound) {
@@ -304,7 +303,7 @@ public class PortableSilencerScreen extends AbstractContainerScreen<PortableSile
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.mouseInList(mouseX, mouseY, START_LEFT_X, SCROLL_BAR_START_LEFT_X + SCROLL_BAR_WIDTH)) {
             if (this.filteredSounds.size() > VISIBLE_ROWS) {
-                this.leftScrollOff = (int) Mth.clamp(
+                this.leftScrollOff = (int) Math.clamp(
                     this.leftScrollOff - scrollY,
                     0,
                     this.filteredSounds.size() - VISIBLE_ROWS
@@ -314,7 +313,7 @@ public class PortableSilencerScreen extends AbstractContainerScreen<PortableSile
         }
         if (this.mouseInList(mouseX, mouseY, START_RIGHT_X, SCROLL_BAR_START_RIGHT_X + SCROLL_BAR_WIDTH)) {
             if (this.mutedSounds.size() > VISIBLE_ROWS) {
-                this.rightScrollOff = (int) Mth.clamp(
+                this.rightScrollOff = (int) Math.clamp(
                     this.rightScrollOff - scrollY,
                     0,
                     this.mutedSounds.size() - VISIBLE_ROWS
@@ -330,9 +329,9 @@ public class PortableSilencerScreen extends AbstractContainerScreen<PortableSile
         if (this.searchBox != null && !this.searchBox.isMouseOver(event.x(), event.y())) {
             this.searchBox.setFocused(false);
         }
-        this.draggingLeft = event.button() == 0 && this.filteredSounds.size() > VISIBLE_ROWS
+        this.draggingLeft = event.isLeftMouse() && this.filteredSounds.size() > VISIBLE_ROWS
             && this.mouseInSlider(event.x(), event.y(), SCROLL_BAR_START_LEFT_X);
-        this.draggingRight = event.button() == 0 && this.mutedSounds.size() > VISIBLE_ROWS
+        this.draggingRight = event.isLeftMouse() && this.mutedSounds.size() > VISIBLE_ROWS
             && this.mouseInSlider(event.x(), event.y(), SCROLL_BAR_START_RIGHT_X);
         if (this.draggingLeft || this.draggingRight) return this.mouseDragged(event, 0, 0);
         return super.mouseClicked(event, doubleClick);
@@ -372,21 +371,21 @@ public class PortableSilencerScreen extends AbstractContainerScreen<PortableSile
             float fraction = (float) scrollOff / (totalCount - VISIBLE_ROWS);
             scrollY += Math.round(fraction * (SCROLL_BAR_HEIGHT - SCROLLER_HEIGHT));
         }
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.SMALL_MACHINE_SLIDER, x, scrollY, 0, 0, 5, 9, 10, 9);
+        guiGraphics.blit(GuiPipeline.TEXTURED, SharedTextures.SMALL_MACHINE_SLIDER, x, scrollY, 0, 0, 5, 9, 10, 9);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         guiGraphics.blit(
-            RenderPipelines.GUI_TEXTURED, BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256
+            GuiPipeline.TEXTURED, BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256
         );
         this.renderScroller(guiGraphics, SCROLL_BAR_START_LEFT_X, this.filteredSounds.size(), this.leftScrollOff);
         this.renderScroller(guiGraphics, SCROLL_BAR_START_RIGHT_X, this.mutedSounds.size(), this.rightScrollOff);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 

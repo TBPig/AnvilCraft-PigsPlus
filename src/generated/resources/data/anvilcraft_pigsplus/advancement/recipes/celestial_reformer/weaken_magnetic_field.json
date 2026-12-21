@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:celestial_reformer/weaken_magnetic_field"
+        "recipes": "anvilcraft_pigsplus:celestial_reformer/weaken_magnetic_field"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:precision_electromagnetic_processing/universal_redstone_component"
+        "recipes": "anvilcraft_pigsplus:precision_electromagnetic_processing/universal_redstone_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

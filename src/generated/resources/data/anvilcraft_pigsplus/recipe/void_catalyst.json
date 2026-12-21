@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "anvilcraft:void_matter_block",
     "B": "anvilcraft_pigsplus:karakuri_component"

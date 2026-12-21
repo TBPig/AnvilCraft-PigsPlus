@@ -1,6 +1,5 @@
 package dev.anvilcraft.pigsplus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.pigsplus.block.entity.SoulboundCampfireBlockEntity;
 import dev.anvilcraft.pigsplus.event.SoulboundCampfireEventListener;
 import dev.anvilcraft.pigsplus.init.AddonBlockEntities;
@@ -33,17 +32,8 @@ import java.util.Optional;
  * @see SoulboundCampfireEventListener 转化逻辑
  */
 public class SoulboundCampfireBlock extends CampfireBlock {
-    public static final MapCodec<CampfireBlock> CODEC = simpleCodec(
-        properties -> new SoulboundCampfireBlock(true, 4, properties)
-    );
-
     public SoulboundCampfireBlock(boolean spawnParticles, int fireDamage, Properties properties) {
         super(spawnParticles, fireDamage, properties);
-    }
-
-    @Override
-    public MapCodec<CampfireBlock> codec() {
-        return CODEC;
     }
 
     @Override

@@ -45,7 +45,7 @@ public final class PortableSilencerClientListener implements ISoundEventListener
     public static void onPlaySound(PlaySoundEvent event) {
         SoundInstance sound = event.getSound();
         if (sound == null || sound.isRelative()) return;
-        if (!(Minecraft.getInstance().screen instanceof PortableSilencerScreen screen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof PortableSilencerScreen screen)) return;
         screen.recordSound(sound.getIdentifier(), new Vec3(sound.getX(), sound.getY(), sound.getZ()));
     }
 
@@ -104,7 +104,7 @@ public final class PortableSilencerClientListener implements ISoundEventListener
     @Override
     public boolean shouldMute(Identifier sound, Vec3 pos) {
         if (!this.mutedSounds.contains(sound)) return false;
-        if (Minecraft.getInstance().screen instanceof PortableSilencerScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof PortableSilencerScreen screen) {
             screen.recordSound(sound, pos);
         }
         return true;

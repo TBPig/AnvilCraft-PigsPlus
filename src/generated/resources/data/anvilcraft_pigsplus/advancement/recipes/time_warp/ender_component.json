@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:time_warp/ender_component"
+        "recipes": "anvilcraft_pigsplus:time_warp/ender_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

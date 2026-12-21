@@ -29,7 +29,7 @@ public record PortableWirelessChargerInitPacket(int value, int max) implements I
 
     @Override
     public void handleOnClient(Player player) {
-        if (Minecraft.getInstance().screen instanceof PortableWirelessChargerScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof PortableWirelessChargerScreen screen) {
             screen.initFromServer(this.value, this.max);
         }
     }

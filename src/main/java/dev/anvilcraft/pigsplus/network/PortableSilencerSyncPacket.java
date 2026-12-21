@@ -33,7 +33,7 @@ public record PortableSilencerSyncPacket(MutedSounds sounds) implements IClientb
         if (hand != null) {
             MutedSounds.set(player.getItemInHand(hand), this.sounds);
         }
-        if (Minecraft.getInstance().screen instanceof PortableSilencerScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof PortableSilencerScreen screen) {
             screen.handleSync(this.sounds);
         }
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:chaotic_raw_ore_block"
+        "recipes": "anvilcraft_pigsplus:chaotic_raw_ore_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

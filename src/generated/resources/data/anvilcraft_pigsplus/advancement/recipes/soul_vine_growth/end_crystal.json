@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:soul_vine_growth/end_crystal"
+        "recipes": "anvilcraft_pigsplus:soul_vine_growth/end_crystal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

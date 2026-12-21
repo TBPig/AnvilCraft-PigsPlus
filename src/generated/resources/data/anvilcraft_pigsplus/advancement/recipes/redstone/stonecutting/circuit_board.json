@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/circuit_board"
+        "recipes": "anvilcraft_pigsplus:stonecutting/circuit_board"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

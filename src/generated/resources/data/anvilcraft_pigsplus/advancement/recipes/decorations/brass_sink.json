@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:brass_sink"
+        "recipes": "anvilcraft_pigsplus:brass_sink"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

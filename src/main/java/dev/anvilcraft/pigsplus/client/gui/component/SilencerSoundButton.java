@@ -3,8 +3,8 @@ package dev.anvilcraft.pigsplus.client.gui.component;
 import dev.anvilcraft.pigsplus.client.gui.screen.PortableSilencerScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
@@ -37,11 +37,11 @@ public class SilencerSoundButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
         Identifier soundId = this.parent.getSoundIdAt(this.index, this.variant);
         if (soundId == null) return;
         guiGraphics.blit(
-            RenderPipelines.GUI_TEXTURED, this.texture, this.getX(), this.getY(), 0, this.isHovered() ? 15 : 0,
+            GuiPipeline.TEXTURED, this.texture, this.getX(), this.getY(), 0, this.isHovered() ? 15 : 0,
             this.width, this.height, 112, 30
         );
         String searchText = this.parent.getFilterText();
@@ -67,8 +67,8 @@ public class SilencerSoundButton extends Button {
             );
             guiGraphics.setTooltipForNextFrame(
                 List.of(message.getVisualOrderText(), soundIdText.getVisualOrderText()),
-                mouseX,
-                mouseY
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY()
             );
         }
     }

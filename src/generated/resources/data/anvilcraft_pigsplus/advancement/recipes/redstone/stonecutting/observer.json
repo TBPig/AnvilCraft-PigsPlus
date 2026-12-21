@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/observer"
+        "recipes": "anvilcraft_pigsplus:stonecutting/observer"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

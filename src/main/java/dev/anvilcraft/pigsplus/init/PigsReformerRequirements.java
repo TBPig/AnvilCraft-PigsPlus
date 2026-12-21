@@ -25,7 +25,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class PigsReformerRequirements {
     private static final DeferredRegister<ReformerRequirement> DF = DeferredRegister.create(
-        CelestialReformerRequirements.REGISTRY,
+        CelestialReformerRequirements.KEY,
         AnvilCraftPigsPlus.MOD_ID
     );
 

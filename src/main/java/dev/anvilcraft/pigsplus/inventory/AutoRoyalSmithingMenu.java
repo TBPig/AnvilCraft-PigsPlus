@@ -61,9 +61,9 @@ public class AutoRoyalSmithingMenu extends AutoMachineMenu {
 
     protected void addMachine() {
         ItemStacksResourceHandler handler = this.blockEntity.getItemHandler();
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 8, 48));
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 1, 44, 48));
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 2, 62, 48));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 8, 48, Slot.Section.INPUT));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 1, 44, 48, Slot.Section.INPUT));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 2, 62, 48, Slot.Section.INPUT));
     }
 
     @Override

@@ -10,7 +10,7 @@ import dev.anvilcraft.resource.ageratum.client.feat.markdown.MDRenderContext;
 import dev.anvilcraft.resource.ageratum.client.feat.markdown.component.extend.MDRecipeComponent;
 import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.util.AgeratumUtil;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -56,7 +56,7 @@ public class MDCelestialReformerRecipeComponent extends MDRecipeComponent {
         }
         for (CelestialReformerRecipe.FluidInput input : this.recipe.fluids()) {
             Fluid fluid = BuiltInRegistries.FLUID.getValue(input.fluid());
-            if (fluid.isSame(Fluids.EMPTY)) continue;
+            if (fluid == Fluids.EMPTY) continue;
             this.renderFluidSlot(
                 context,
                 fluid,
@@ -145,7 +145,7 @@ public class MDCelestialReformerRecipeComponent extends MDRecipeComponent {
         float mouseY
     ) {
         context.graphics().blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             AgeratumUtil.SLOT,
             slotX - 7,
             slotY - 7,
@@ -158,7 +158,7 @@ public class MDCelestialReformerRecipeComponent extends MDRecipeComponent {
         );
         AgeratumUtil.renderText(
             context.graphics(),
-            fluid.getFluidType().getDescription(),
+            fluid.getDescription(),
             slotX + 1,
             slotY + 3,
             0.5f
@@ -180,7 +180,7 @@ public class MDCelestialReformerRecipeComponent extends MDRecipeComponent {
         )) {
             context.addTooltip(Component.translatable(
                 "gui.anvilcraft_pigsplus.jei.fluid",
-                fluid.getFluidType().getDescription(),
+                fluid.getDescription(),
                 amount
             ));
         }
@@ -195,9 +195,9 @@ public class MDCelestialReformerRecipeComponent extends MDRecipeComponent {
         float mouseX,
         float mouseY
     ) {
-        context.graphics().blit(RenderPipelines.GUI_TEXTURED, AgeratumUtil.SLOT, x - 7, y - 7, 0, 0, 32, 32, 32, 32);
+        context.graphics().blit(GuiPipeline.TEXTURED, AgeratumUtil.SLOT, x - 7, y - 7, 0, 0, 32, 32, 32, 32);
         context.graphics().blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             icon,
             x + 1,
             y + 1,

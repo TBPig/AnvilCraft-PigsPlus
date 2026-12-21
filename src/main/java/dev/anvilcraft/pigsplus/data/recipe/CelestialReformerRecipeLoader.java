@@ -163,7 +163,7 @@ public class CelestialReformerRecipeLoader {
             )
             .requirement(PigsReformerRequirements.PLANETARY_REFORMER)
             .item(ModItems.PROCESSOR, 1280)
-            .item(Blocks.LIGHTNING_ROD, 1280)
+            .item(Blocks.LIGHTNING_ROD.weathering().unaffected(), 1280)
             .item(Items.STONE, 6400)
             .fluid(ModFluids.OIL.getId(), 640000)
             .laser(64)

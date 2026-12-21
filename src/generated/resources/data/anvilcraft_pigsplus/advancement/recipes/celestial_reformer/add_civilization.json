@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:celestial_reformer/add_civilization"
+        "recipes": "anvilcraft_pigsplus:celestial_reformer/add_civilization"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

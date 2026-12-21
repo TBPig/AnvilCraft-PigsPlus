@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:wireless_transmitter"
+        "recipes": "anvilcraft_pigsplus:wireless_transmitter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

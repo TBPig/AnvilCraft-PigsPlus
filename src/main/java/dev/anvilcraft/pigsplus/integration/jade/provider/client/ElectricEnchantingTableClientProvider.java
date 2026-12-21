@@ -5,7 +5,6 @@ import dev.dubhe.anvilcraft.init.block.ModFluids;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -33,13 +32,13 @@ public enum ElectricEnchantingTableClientProvider implements IBlockComponentProv
             int consume = serverData.getIntOr("absorbedXpLiquid", 0);
             int generate = serverData.getIntOr("needXpLiquid", 0);
             if (generate != 0) {
-                float percent = Mth.clamp(MathUtil.safeDiv(consume, generate), 0, 1);
+                float percent = Math.clamp(MathUtil.safeDiv(consume, generate), 0, 1);
 
                 tooltip.add(JadeUI.progress(
                     new ProgressView(
                         ProgressView.Part.of(
                             percent,
-                            JadeUI.fluid(JadeFluidObject.of(ModFluids.EXP_FLUID.get().getSource()))
+                            JadeUI.fluid(JadeFluidObject.of(ModFluids.EXP_FLUID.get()))
                         ),
                         Component.translatable(consume + "/" + generate + " mB"),
                         JadeUI.progressStyle(),

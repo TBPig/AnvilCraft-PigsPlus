@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "minecraft:stripped_cherry_wood",
     "B": "minecraft:cherry_planks"

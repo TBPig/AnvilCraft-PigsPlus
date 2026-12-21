@@ -1,6 +1,5 @@
 package dev.anvilcraft.pigsplus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.anvilcraft.pigsplus.block.entity.ExperienceInterfaceBlockEntity;
 import dev.anvilcraft.pigsplus.init.AddonBlockEntities;
@@ -17,7 +16,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.EntityBlock;
@@ -50,11 +48,6 @@ public class ExperienceInterfaceBlock extends BetterBaseEntityBlock implements I
     public ExperienceInterfaceBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(ExperienceInterfaceBlock::new);
     }
 
     @Override
@@ -108,7 +101,7 @@ public class ExperienceInterfaceBlock extends BetterBaseEntityBlock implements I
         }
         if (level.getBlockEntity(pos) instanceof ExperienceInterfaceBlockEntity entity
             && player instanceof ServerPlayer serverPlayer) {
-            AddonMenuTypes.open(serverPlayer, entity, pos);
+            AddonMenuTypes.open(serverPlayer, entity);
             PacketDistributor.sendToPlayer(serverPlayer, new ExperienceInterfaceInitPacket(entity.getXpTarget()));
         }
         return InteractionResult.SUCCESS;

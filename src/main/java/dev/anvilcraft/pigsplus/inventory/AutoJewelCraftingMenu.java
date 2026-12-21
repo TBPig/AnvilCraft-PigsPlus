@@ -54,10 +54,10 @@ public class AutoJewelCraftingMenu extends AutoMachineMenu {
 
     protected void addMachine() {
         ItemStacksResourceHandler handler = this.blockEntity.getItemHandler();
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 80, 19));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 80, 19, Slot.Section.INPUT));
 
         for (int i = 0; i < 4; i++) {
-            this.addSlot(new ResourceHandlerSlot(handler, handler::set, i + 1, 26 + i * 18, 51));
+            this.addSlot(new ResourceHandlerSlot(handler, handler::set, i + 1, 26 + i * 18, 51, Slot.Section.INPUT));
         }
     }
 

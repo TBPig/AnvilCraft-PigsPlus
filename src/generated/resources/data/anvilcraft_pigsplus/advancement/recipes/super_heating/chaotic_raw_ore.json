@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:super_heating/chaotic_raw_ore"
+        "recipes": "anvilcraft_pigsplus:super_heating/chaotic_raw_ore"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

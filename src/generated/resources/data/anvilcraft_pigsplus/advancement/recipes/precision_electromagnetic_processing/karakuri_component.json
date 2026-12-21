@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:precision_electromagnetic_processing/karakuri_component"
+        "recipes": "anvilcraft_pigsplus:precision_electromagnetic_processing/karakuri_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

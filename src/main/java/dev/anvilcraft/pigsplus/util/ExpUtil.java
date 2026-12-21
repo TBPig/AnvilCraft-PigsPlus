@@ -2,12 +2,12 @@ package dev.anvilcraft.pigsplus.util;
 
 import dev.dubhe.anvilcraft.AnvilCraft;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 
 public class ExpUtil {
     public static int getExperienceToLiquid() {
         // Round up so fractional mB costs cannot create experience.
-        return Math.ceilDiv(FluidType.BUCKET_VOLUME, Math.max(1, AnvilCraft.CONFIG.world.expFluidXpPerBlock));
+        return Math.ceilDiv(FluidInstance.BUCKET_VOLUME, Math.max(1, AnvilCraft.CONFIG.world.expFluidXpPerBlock));
     }
 
     public static int getFLuidFromXp(int xp) {

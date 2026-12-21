@@ -52,7 +52,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -69,10 +69,10 @@ public class AddonBlocks {
             .replaceable()
             .noCollision()
             .randomTicks()
-            .pushReaction(PushReaction.DESTROY)
+            .pushReaction(PushReaction.POPPED)
             .noLootTable()
             .liquid()
-            .sound(SoundType.EMPTY)
+            .noSound()
             .strength(100.0F))
         .blockstate(ModelProviderUtil::liquid)
         .register();
@@ -110,7 +110,7 @@ public class AddonBlocks {
         .lang("Block of Weak Resin")
         .initialProperties(() -> Blocks.SLIME_BLOCK)
         .blockstate(DataGenUtil::noExtraModelOrState)
-        .properties(properties -> properties.sound(SoundType.HONEY_BLOCK))
+        .properties(properties -> properties.sound(BlockSoundSets.HONEY_BLOCK))
         .item(WeakResinBlockItem::new)
         .build()
         .recipe((ctx, provider) -> ShapedRecipeBuilder.shaped(provider.getItems(), RecipeCategory.BUILDING_BLOCKS, ctx.get())
@@ -256,7 +256,7 @@ public class AddonBlocks {
         .block("reverse_overflow_chute", ReverseOverflowChuteBlock::new)
         .lang("Reverse Overflow Chute")
         .initialProperties(() -> Blocks.END_STONE)
-        .properties(p -> p.sound(SoundType.METAL).noOcclusion().isValidSpawn(Blocks::never))
+        .properties(p -> p.sound(BlockSoundSets.METAL).noOcclusion().isValidSpawn(Blocks::never))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item(ChuteBlockItem::new)
         .build()
@@ -281,7 +281,7 @@ public class AddonBlocks {
             .pattern("CMC")
             .pattern("CPC")
             .define('A', AddonItems.KARAKURI_COMPONENT)
-            .define('C', Tags.Items.STORAGE_BLOCKS_COPPER)
+            .define('C', Tags.BlockItems.STORAGE_BLOCKS_COPPER.item())
             .define('M', ModItemTags.STORAGE_BLOCKS_MAGNET)
             .define('P', ModItems.PROCESSOR)
             .unlockedBy(
@@ -481,9 +481,9 @@ public class AddonBlocks {
             )
             .save(provider))
         .item()
-        .tag(Tags.Items.STORAGE_BLOCKS)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.STORAGE_BLOCKS.block())
         .register();
 
     public static final BlockEntry<Block> LOGIC_ALLOY_BLOCK = REGISTRATE
@@ -503,19 +503,19 @@ public class AddonBlocks {
             )
             .save(provider, AnvilCraftPigsPlus.of("logic_alloy_block_from_ingots").toString()))
         .item(LogicAlloyBlockItem::new)
-        .tag(Tags.Items.STORAGE_BLOCKS)
+        .tag(Tags.BlockItems.STORAGE_BLOCKS.item())
         .build()
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_IRON_TOOL, Tags.Blocks.STORAGE_BLOCKS)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_IRON_TOOL, Tags.BlockItems.STORAGE_BLOCKS.block())
         .register();
 
     public static final BlockEntry<Block> DEEPSLATE_CHAOTIC_ORE = REGISTRATE
         .block("deepslate_chaotic_ore", Block::new)
         .initialProperties(() -> Blocks.DEEPSLATE_IRON_ORE)
         .item()
-        .tag(Tags.Items.ORES)
+        .tag(Tags.BlockItems.ORES.item())
         .build()
         .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, AddonItems.CHAOTIC_RAW_ORE.get())))
-        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.ORES, Tags.Blocks.ORES_IN_GROUND_DEEPSLATE)
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.BlockItems.ORES.block(), Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block())
         .register();
 
     public static final BlockEntry<ElectricEnchantingTableBlock> ELECTRIC_ENCHANTING_TABLE_BLOCK = REGISTRATE

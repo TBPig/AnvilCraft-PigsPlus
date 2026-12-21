@@ -76,7 +76,7 @@ public class WirelessTransmitterBlockEntity extends BlockEntity implements IPowe
     public int setTargetPos(BlockPos pos) {
         if (this.level == null) return TARGET_INVALID;
         if (pos.equals(this.getBlockPos())) return TARGET_IS_SELF;
-        if (this.getBlockPos().getCenter().distanceTo(pos.getCenter()) > this.getConfig().maxDistance) {
+        if (Vec3.atCenterOf(this.getBlockPos()).distanceTo(Vec3.atCenterOf(pos)) > this.getConfig().maxDistance) {
             return TARGET_TOO_FAR;
         }
         if (!this.level.isLoaded(pos)) return TARGET_NOT_LOADED;
@@ -112,8 +112,8 @@ public class WirelessTransmitterBlockEntity extends BlockEntity implements IPowe
 
         BlockPos target = this.targetPos;
         if (target == null) return;
-        Vec3 start = this.getBlockPos().getCenter();
-        Vec3 end = target.getCenter();
+        Vec3 start = Vec3.atCenterOf(this.getBlockPos());
+        Vec3 end = Vec3.atCenterOf(target);
         double distance = start.distanceTo(end);
         if (distance <= 0) return;
 

@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "anvilcraft_pigsplus:spiritual_component",
     "B": "anvilcraft:magnetoelectric_core",

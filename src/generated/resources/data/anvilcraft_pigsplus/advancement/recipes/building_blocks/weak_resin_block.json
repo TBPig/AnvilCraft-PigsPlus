@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:weak_resin_block"
+        "recipes": "anvilcraft_pigsplus:weak_resin_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

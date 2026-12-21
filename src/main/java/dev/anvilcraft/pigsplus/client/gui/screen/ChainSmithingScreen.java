@@ -6,11 +6,12 @@ import dev.dubhe.anvilcraft.client.gui.screen.AdjacentSmithingScreen;
 import dev.dubhe.anvilcraft.constant.Constant;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SmithingTemplateItem;
 
@@ -52,7 +53,7 @@ public class ChainSmithingScreen extends AdjacentSmithingScreen<ChainSmithingMen
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
     }
 
@@ -92,23 +93,23 @@ public class ChainSmithingScreen extends AdjacentSmithingScreen<ChainSmithingMen
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
-        this.extractOnboardingTooltips(graphics, mouseX, mouseY);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
+        this.extractOnboardingTooltips(graphics, graphics.mouseX(), graphics.mouseY());
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        this.templateIcons.forEach(icon -> icon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos));
-        this.baseIcon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos);
-        this.additionalIcons.forEach(icon -> icon.extractRenderState(this.menu, graphics, a, this.leftPos, this.topPos));
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        this.templateIcons.forEach(icon -> icon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos));
+        this.baseIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
+        this.additionalIcons.forEach(icon -> icon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos));
     }
 
     @Override
     protected void extractErrorIcon(GuiGraphicsExtractor graphics, int x, int y) {
         if (this.hasRecipeError()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SharedTextures.ERROR_SPRITE, x + 131, y + 38, 0, 0, 16, 16, 16, 16);
+            graphics.blit(GuiPipeline.TEXTURED, SharedTextures.ERROR_SPRITE, x + 131, y + 38, 0, 0, 16, 16, 16, 16);
         }
     }
 
@@ -117,8 +118,9 @@ public class ChainSmithingScreen extends AdjacentSmithingScreen<ChainSmithingMen
         if (this.hasRecipeError() && this.isHovering(131, 38, 16, 16, mouseX, mouseY)) {
             optional = Optional.of(ERROR_TOOLTIP);
         }
-        if (this.hoveredSlot != null && !this.hoveredSlot.hasItem()) {
-            int index = this.hoveredSlot.index;
+        Slot hoveredSlot = this.getRawHoveredSlot();
+        if (hoveredSlot != null && !hoveredSlot.hasItem()) {
+            int index = hoveredSlot.index;
             if (index < ChainSmithingMenu.MAX) {
                 optional = Optional.of(MISSING_TEMPLATE_TOOLTIP);
             } else if (index == 4) {

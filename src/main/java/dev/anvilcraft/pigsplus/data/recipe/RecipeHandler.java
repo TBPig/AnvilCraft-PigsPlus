@@ -15,9 +15,9 @@ import dev.dubhe.anvilcraft.recipe.anvil.wrap.ItemInjectRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.SolidLiquidRecipe;
 import dev.dubhe.anvilcraft.recipe.mineral.AroundRequirement;
 import dev.dubhe.anvilcraft.recipe.mineral.MineralFountainActiveRecipe;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
 import net.minecraft.core.component.DataComponentExactPredicate;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
@@ -55,7 +55,7 @@ public class RecipeHandler {
                     .of(ModBlocks.RESIN_BLOCK.asItem())
                     .hasComponents(new DataComponentMatchers(
                         DataComponentExactPredicate.builder().build(),
-                        Map.of(ModDataComponentPredicates.SAVED_ENTITY.get(), ItemSavedEntityPredicate.of(EntityType.CHICKEN))
+                        Map.of(ModDataComponentPredicates.SAVED_ENTITY.get(), ItemSavedEntityPredicate.of(EntityTypes.CHICKEN))
                     ))
                     .build()
             )

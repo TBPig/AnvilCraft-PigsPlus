@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:portable_silencer"
+        "recipes": "anvilcraft_pigsplus:portable_silencer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -23,7 +23,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class PigsReformerModifications {
     private static final DeferredRegister<ReformerModification> DF =
-        DeferredRegister.create(ReformerModifications.REGISTRY, AnvilCraftPigsPlus.MOD_ID);
+        DeferredRegister.create(ReformerModifications.KEY, AnvilCraftPigsPlus.MOD_ID);
 
     public static final DeferredHolder<ReformerModification, FastRotationModification> FAST_ROTATION =
         DF.register("fast_rotation", FastRotationModification::new);

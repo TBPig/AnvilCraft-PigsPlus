@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "anvilcraft_pigsplus:karakuri_component",
     "B": "anvilcraft:multiphase_matter",

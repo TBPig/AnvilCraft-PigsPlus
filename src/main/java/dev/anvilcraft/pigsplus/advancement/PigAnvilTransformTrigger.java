@@ -3,11 +3,11 @@ package dev.anvilcraft.pigsplus.advancement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.anvilcraft.pigsplus.init.AddonCriterionTriggers;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.ContextAwarePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 import java.util.Optional;
 
@@ -21,10 +21,10 @@ public class PigAnvilTransformTrigger extends SimpleCriterionTrigger<PigAnvilTra
         this.trigger(player, instance -> instance.matches(triple));
     }
 
-    public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<Boolean> triple)
+    public record TriggerInstance(Optional<Holder<LootItemCondition>> player, Optional<Boolean> triple)
         implements SimpleCriterionTrigger.SimpleInstance {
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
+            LootItemCondition.CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
             Codec.BOOL.optionalFieldOf("triple").forGetter(TriggerInstance::triple)
         ).apply(instance, TriggerInstance::new));
 

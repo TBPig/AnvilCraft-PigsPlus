@@ -8,7 +8,6 @@ import dev.dubhe.anvilcraft.block.entity.celestial.SpecialCelestialBodyData;
 import dev.dubhe.anvilcraft.block.entity.celestial.StarData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 public class WeakenMagneticFieldModification extends ReformerModification {
     @Override
@@ -25,7 +24,7 @@ public class WeakenMagneticFieldModification extends ReformerModification {
     public void apply(CelestialForgingAnvilBlockEntity be) {
         CelestialBodyData body = be.getCelestialBodyData();
         if (body == null) return;
-        int newMagnetic = Mth.clamp(body.magneticFieldStrength() - 1, MIN_LEVEL, MAX_LEVEL);
+        int newMagnetic = Math.clamp(body.magneticFieldStrength() - 1, MIN_LEVEL, MAX_LEVEL);
         CelestialBodyData updated = switch (body) {
             case RockyPlanetData rp -> new RockyPlanetData(
                 rp.bodyClass(), rp.hasAtmosphere(), rp.liquidCoverage(), rp.temperature(),

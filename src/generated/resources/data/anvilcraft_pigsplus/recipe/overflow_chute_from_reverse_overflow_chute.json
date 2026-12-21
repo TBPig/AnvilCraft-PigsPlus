@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     "anvilcraft_pigsplus:reverse_overflow_chute"
   ],

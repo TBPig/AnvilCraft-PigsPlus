@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_pigsplus:stonecutting/advanced_comparator"
+        "recipes": "anvilcraft_pigsplus:stonecutting/advanced_comparator"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
