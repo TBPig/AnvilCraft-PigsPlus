@@ -45,6 +45,7 @@ public class BuddingEchoShardBlock extends Block implements IBrokenCrystalsBuddi
             if (neighborState.is(AddonBlocks.ECHO_CLUSTER.get())) {
                 breaker.accept(neighborPos, neighborState);
             }
+            try_transform_amethyst(level, neighborState, dir, neighborPos);
         }
     }
 
@@ -65,12 +66,19 @@ public class BuddingEchoShardBlock extends Block implements IBrokenCrystalsBuddi
                         return BlockPos.TraversalNodeStatus.ACCEPT;
                     } else {
                         return state.is(Blocks.SCULK) || state.is(AddonBlocks.BUDDING_ECHO_SHARD)
-                            ? BlockPos.TraversalNodeStatus.ACCEPT : BlockPos.TraversalNodeStatus.SKIP;
+                               ? BlockPos.TraversalNodeStatus.ACCEPT : BlockPos.TraversalNodeStatus.SKIP;
                     }
                 }
             ) >= 1
         ) {
-            level.playSound(null, pos, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 1.1F);
+            level.playSound(
+                null,
+                pos,
+                SoundEvents.SCULK_BLOCK_SPREAD,
+                SoundSource.BLOCKS,
+                1.0F,
+                level.getRandom().nextFloat() * 0.1F + 1.1F
+            );
         }
 
     }
@@ -96,11 +104,15 @@ public class BuddingEchoShardBlock extends Block implements IBrokenCrystalsBuddi
         BlockPos blockPos = pos.relative(direction);
         BlockState blockState = level.getBlockState(blockPos);
 
+        try_transform_amethyst(level, blockState, direction, blockPos);
+    }
+
+    private static void try_transform_amethyst(Level level, BlockState blockState, Direction direction, BlockPos blockPos) {
         if (blockState.is(Blocks.AMETHYST_CLUSTER) && blockState.getValue(AmethystClusterBlock.FACING) == direction) {
             level.setBlockAndUpdate(
                 blockPos, AddonBlocks.ECHO_CLUSTER.get().defaultBlockState()
                     .setValue(EchoClusterBlock.FACING, direction)
-                    .setValue(EchoClusterBlock.WATERLOGGED, false)
+                    .setValue(EchoClusterBlock.WATERLOGGED, blockState.getValue(AmethystClusterBlock.WATERLOGGED))
             );
         }
     }
