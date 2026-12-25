@@ -11,6 +11,7 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.power.DynamicPowerComponent;
 import dev.dubhe.anvilcraft.api.power.IDynamicPowerComponentHolder;
 import dev.dubhe.anvilcraft.api.power.PowerGrid;
+import dev.dubhe.anvilcraft.inventory.PocketInventory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +39,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * 便携无线充电器：每把物品独立保存转换量，并在玩家进入电网后为背包与 Curios 中的 FE 物品充能。
+ * 便携无线充电器：每把物品独立保存转换量，并在玩家进入电网后为背包、Curios 与口袋中的 FE 物品充能。
  */
 @SuppressWarnings("unused")
 public class PortableWirelessChargerItem extends Item {
@@ -188,9 +189,9 @@ public class PortableWirelessChargerItem extends Item {
                 feEnergy + (long) getPower(stack) * AnvilCraft.CONFIG.machines.powerConverter.efficiency
             );
         }
-        // 遍历玩家物品栏与 Curios，尝试为有能量槽的物品充电
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            feEnergy = chargeItem(player.getInventory().getItem(i), feEnergy);
+        // 遍历玩家口袋、物品栏与 Curios，尝试为有能量槽的物品充电
+        for (ItemStack itemStack : PocketInventory.carriedItems(player)) {
+            feEnergy = chargeItem(itemStack, feEnergy);
             if (feEnergy <= 0) break;
         }
         if (feEnergy <= 0) return;
@@ -213,19 +214,18 @@ public class PortableWirelessChargerItem extends Item {
     }
 
     /**
-     * 判断玩家背包或 Curios 中是否存在便携无线充电器。
+     * 判断玩家是否携带
      */
     public static boolean hasPortableWirelessCharger(ServerPlayer player) {
         return !getPortableWirelessChargers(player).isEmpty();
     }
 
     /**
-     * 收集玩家背包与 Curios 中的实际充电器物品栈。
+     * 收集玩家背包中的实际充电器物品栈。
      */
     private static List<ItemStack> getPortableWirelessChargers(ServerPlayer player) {
         List<ItemStack> chargers = new ArrayList<>();
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack stack = player.getInventory().getItem(i);
+        for (ItemStack stack : PocketInventory.carriedItems(player)) {
             if (stack.is(AddonItems.PORTABLE_WIRELESS_CHARGER.get())) {
                 chargers.add(stack);
             }
