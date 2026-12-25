@@ -1,5 +1,6 @@
 package dev.anvilcraft.pigsplus.item;
 
+import dev.dubhe.anvilcraft.api.tooltip.providers.IItemTooltipProvider;
 import dev.dubhe.anvilcraft.block.workstation.FishTankBlock;
 import dev.dubhe.anvilcraft.block.cauldron.ObsidianCauldronBlock;
 import dev.dubhe.anvilcraft.block.entity.FishTankBlockEntity;
@@ -33,7 +34,7 @@ import java.util.function.Consumer;
 
 import static net.minecraft.world.level.block.Block.dropResources;
 
-public class MengerSpongeStaffItem extends Item {
+public class MengerSpongeStaffItem extends Item implements IItemTooltipProvider {
 
     public MengerSpongeStaffItem(Properties properties) {
         super(properties);
@@ -154,14 +155,13 @@ public class MengerSpongeStaffItem extends Item {
     }
 
     @Override
-    public void appendHoverText(
+    public void appendItemTooltip(
         ItemStack stack,
         TooltipContext context,
         TooltipDisplay display,
         Consumer<Component> tooltipComponents,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
         tooltipComponents.accept(Component.translatable(
             "tooltip.anvilcraft_pigsplus.menger_sponge_staff"
         ).withStyle(ChatFormatting.GRAY));

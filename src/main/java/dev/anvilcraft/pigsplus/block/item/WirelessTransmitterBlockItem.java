@@ -4,6 +4,7 @@ import dev.anvilcraft.pigsplus.block.entity.WirelessTransmitterBlockEntity;
 import dev.anvilcraft.pigsplus.AnvilCraftPigsPlus;
 import dev.anvilcraft.pigsplus.init.AddonDataComponents;
 import dev.anvilcraft.pigsplus.item.WirelessTransmitterData;
+import dev.dubhe.anvilcraft.api.tooltip.providers.IItemTooltipProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 import java.util.Objects;
 
-public class WirelessTransmitterBlockItem extends BlockItem {
+public class WirelessTransmitterBlockItem extends BlockItem implements IItemTooltipProvider {
     public WirelessTransmitterBlockItem(Block block, Properties properties) {
         super(block, properties);
     }
@@ -148,14 +149,13 @@ public class WirelessTransmitterBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(
+    public void appendItemTooltip(
         ItemStack stack,
         TooltipContext context,
         TooltipDisplay display,
         Consumer<Component> tooltipComponents,
         TooltipFlag isAdvanced
     ) {
-        super.appendHoverText(stack, context, display, tooltipComponents, isAdvanced);
         if (hasDataStored(stack)) {
             BlockPos pos = getData(stack);
             tooltipComponents.accept(Component.translatable(

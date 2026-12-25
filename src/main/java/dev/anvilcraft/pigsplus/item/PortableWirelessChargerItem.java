@@ -11,6 +11,7 @@ import dev.dubhe.anvilcraft.AnvilCraft;
 import dev.dubhe.anvilcraft.api.power.DynamicPowerComponent;
 import dev.dubhe.anvilcraft.api.power.IDynamicPowerComponentHolder;
 import dev.dubhe.anvilcraft.api.power.PowerGrid;
+import dev.dubhe.anvilcraft.api.tooltip.providers.IItemTooltipProvider;
 import dev.dubhe.anvilcraft.inventory.PocketInventory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -42,7 +43,7 @@ import java.util.WeakHashMap;
  * 便携无线充电器：每把物品独立保存转换量，并在玩家进入电网后为背包、Curios 与口袋中的 FE 物品充能。
  */
 @SuppressWarnings("unused")
-public class PortableWirelessChargerItem extends Item {
+public class PortableWirelessChargerItem extends Item implements IItemTooltipProvider {
     public static final int DEFAULT_POWER = 16;
     // 每个玩家只缓存一个聚合 PowerConsumption，并随玩家生命周期显式清理
     private static final Map<ServerPlayer, PortableWirelessChargerState> PLAYER_POWER_STATES =
@@ -300,14 +301,13 @@ public class PortableWirelessChargerItem extends Item {
      * 显示当前转换量与右键操作提示。
      */
     @Override
-    public void appendHoverText(
+    public void appendItemTooltip(
         ItemStack stack,
         TooltipContext context,
         TooltipDisplay display,
         Consumer<Component> tooltipComponents,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
         int generated = (int) Math.min(
             Integer.MAX_VALUE,
             (long) getPower(stack) * AnvilCraft.CONFIG.machines.powerConverter.efficiency

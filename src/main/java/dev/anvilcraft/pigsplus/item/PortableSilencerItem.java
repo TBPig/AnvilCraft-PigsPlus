@@ -3,6 +3,7 @@ package dev.anvilcraft.pigsplus.item;
 import dev.anvilcraft.pigsplus.init.AddonMenuTypes;
 import dev.anvilcraft.pigsplus.inventory.PortableSilencerMenu;
 import dev.anvilcraft.pigsplus.network.PortableSilencerSyncPacket;
+import dev.dubhe.anvilcraft.api.tooltip.providers.IItemTooltipProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +24,7 @@ import java.util.function.Consumer;
 /**
  * 便携消音器：屏蔽列表存放在 {@link MutedSounds} 组件上，携带在背包或饰品栏时为携带者屏蔽这些声音。
  */
-public class PortableSilencerItem extends Item {
+public class PortableSilencerItem extends Item implements IItemTooltipProvider {
     public PortableSilencerItem(Properties properties) {
         super(properties);
     }
@@ -59,14 +60,13 @@ public class PortableSilencerItem extends Item {
     }
 
     @Override
-    public void appendHoverText(
+    public void appendItemTooltip(
         ItemStack stack,
         TooltipContext context,
         TooltipDisplay display,
         Consumer<Component> tooltipComponents,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
         tooltipComponents.accept(Component.translatable(
             "tooltip.anvilcraft_pigsplus.portable_silencer"
         ).withStyle(ChatFormatting.GRAY));
