@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 
 /**
- * 便携消音器：屏蔽列表存放在 {@link MutedSounds} 组件上，携带在背包或饰品栏时为携带者屏蔽这些声音。
+ * 便携消音器：屏蔽列表存放在 {@link MutedSounds} 组件上，携带在背包、饰品栏或口袋时为携带者屏蔽这些声音。
  */
 public class PortableSilencerItem extends Item implements IItemTooltipProvider {
     public PortableSilencerItem(Properties properties) {
@@ -69,9 +69,6 @@ public class PortableSilencerItem extends Item implements IItemTooltipProvider {
     ) {
         tooltipComponents.accept(Component.translatable(
             "tooltip.anvilcraft_pigsplus.portable_silencer"
-        ).withStyle(ChatFormatting.GRAY));
-        tooltipComponents.accept(Component.translatable(
-            "tooltip.anvilcraft_pigsplus.portable_silencer.configure"
         ).withStyle(ChatFormatting.GRAY));
     }
 }
