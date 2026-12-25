@@ -57,8 +57,7 @@ public class MengerSpongeStaffItem extends Item implements IItemTooltipProvider 
         BlockHitResult hitResult = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
         if (hitResult.getType() != HitResult.Type.BLOCK) return InteractionResult.PASS;
 
-        InteractionResult result = this.useStaff(new UseOnContext(level, player, hand, stack, hitResult));
-        return result;
+        return this.useStaff(new UseOnContext(level, player, hand, stack, hitResult));
     }
 
     protected InteractionResult useStaff(UseOnContext context) {
