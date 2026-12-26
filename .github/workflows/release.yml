@@ -1,83 +1,94 @@
 name: Upload Release Asset
+
 on:
-  workflow_dispatch:
   release:
-    types: [ published ]
+    types: [published]
 
 jobs:
   build:
-    permissions: write-all
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
     env:
-      CI_BUILD: false
-      PR_BUILD: false
+      CI_BUILD: 'false'
+      PR_BUILD: 'false'
       VERSION_TYPE: ${{ github.event.release.prerelease && 'alpha' || 'release' }}
     steps:
-      - name: checkout
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Read Properties
-        id: 'properties'
+        id: properties
         uses: christian-draeger/read-properties@1.1.1
         with:
           path: gradle.properties
-          properties: 'mod_id mod_name java_version modrinth_id curseforge_id upload'
+          properties: 'mod_id mod_name java_version mod_version modrinth_id curseforge_id upload'
+
+      - name: Read Minecraft version
+        id: versions
+        run: |
+          version=$(sed -n 's/^minecraft[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' gradle/libs.versions.toml | head -n 1)
+          if [ -z "$version" ]; then
+            echo "Could not read minecraft version from gradle/libs.versions.toml" >&2
+            exit 1
+          fi
+          echo "minecraft=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Validate release tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          MINECRAFT_VERSION: ${{ steps.versions.outputs.minecraft }}
+          MOD_VERSION: ${{ steps.properties.outputs.mod_version }}
+        run: |
+          expected="${MINECRAFT_VERSION}-${MOD_VERSION}"
+          if [[ "$RELEASE_TAG" != "$expected" ]]; then
+            echo "Release tag '${RELEASE_TAG}' must equal '${expected}' (<minecraft_version>-<mod_version>)" >&2
+            exit 1
+          fi
+          echo "Release tag '${RELEASE_TAG}' is valid"
 
       - name: Setup Java ${{ steps.properties.outputs.java_version }}
-        uses: actions/setup-java@v3.6.0
+        uses: actions/setup-java@v4
         with:
           distribution: zulu
           java-version: ${{ steps.properties.outputs.java_version }}
 
-      - name: make gradle wrapper executable
-        if: ${{ runner.os != 'Windows' }}
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Build with Gradle
-        uses: gradle/actions/setup-gradle@v4.3.1
-
       - name: Build
-        run: ./gradlew build
+        run: ./gradlew build sourcesJar
 
-      - name: Get Version
-        id: version
-        run: |
-          MESSAGE=$(ls build/libs/* | grep sources.jar -v | grep shadow.jar -v | grep slim.jar -v | awk -F '${{ steps.properties.outputs.mod_id }}-neoforge-|.jar' '{print $2}')
-          echo "version=$MESSAGE" >> $GITHUB_OUTPUT
-
-      - name: capture build artifacts
-        uses: actions/upload-artifact@v4.3.3
-        with:
-          name: "${{ steps.properties.outputs.mod_name }} ${{ steps.version.outputs.version }}"
-          path: build/libs/${{ steps.properties.outputs.mod_id }}-neoforge-${{ steps.version.outputs.version }}.jar
-
-      - name: Publish to maven
-        if: ${{ steps.properties.outputs.upload }}
-        run: ./gradlew publish
+      - name: Locate archives
+        id: archive
         env:
-          MAVEN_URL: ${{ secrets.MAVEN_URL }}
-          MAVEN_USERNAME: ${{ secrets.MAVEN_USER }}
-          MAVEN_PASSWORD: ${{ secrets.MAVEN_PASS }}
-        continue-on-error: true
+          MOD_ID: ${{ steps.properties.outputs.mod_id }}
+        run: bash .github/scripts/find-archives.sh
 
-      - name: Upload Release Jar
-        uses: softprops/action-gh-release@v0.1.15
+      - name: Upload Release Jars
+        uses: softprops/action-gh-release@v2
         with:
           files: |
-            build/libs/${{ steps.properties.outputs.mod_id }}-neoforge-${{ steps.version.outputs.version }}.jar
+            ${{ steps.archive.outputs.main_jar }}
+            ${{ steps.archive.outputs.sources_jar }}
+          fail_on_unmatched_files: true
 
-      - name: publish neoforge mc mod
-        uses: Kir-Antipov/mc-publish@v3.3
-        if: ${{ steps.properties.outputs.upload }}
-        continue-on-error: true
+      - name: Publish to Modrinth and CurseForge
+        uses: Kira-NT/mc-publish@v3
+        if: ${{ steps.properties.outputs.upload == 'true' }}
         with:
-          name: "${{ steps.properties.outputs.mod_name }} For NeoForge v${{ steps.version.outputs.version }}"
-          version: ${{ steps.version.outputs.version }}
-          game-versions: 26.1.2
+          name: "${{ steps.properties.outputs.mod_name }} For NeoForge v${{ steps.archive.outputs.version }}"
+          version: ${{ steps.archive.outputs.version }}
           version-type: ${{ env.VERSION_TYPE }}
+          loaders: neoforge
+          game-versions: ${{ steps.versions.outputs.minecraft }}
           java: ${{ steps.properties.outputs.java_version }}
-          fail-mode: skip
           changelog: ${{ github.event.release.body }}
+          fail-mode: skip
 
           modrinth-id: ${{ steps.properties.outputs.modrinth_id }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
@@ -87,5 +98,5 @@ jobs:
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
 
           files: |
-            build/libs/${{ steps.properties.outputs.mod_id }}-neoforge-${{ steps.version.outputs.version }}.jar
-            build/libs/${{ steps.properties.outputs.mod_id }}-neoforge-${{ steps.version.outputs.version }}-sources.jar
+            ${{ steps.archive.outputs.main_jar }}
+            ${{ steps.archive.outputs.sources_jar }}
