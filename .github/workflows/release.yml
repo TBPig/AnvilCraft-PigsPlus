@@ -99,4 +99,3 @@ jobs:
 
           files: |
             ${{ steps.archive.outputs.main_jar }}
-            ${{ steps.archive.outputs.sources_jar }}
