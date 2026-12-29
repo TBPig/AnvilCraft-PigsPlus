@@ -45,6 +45,7 @@ public class BuddingEchoShardBlock extends Block implements IBrokenCrystalsBuddi
             if (neighborState.is(AddonBlocks.ECHO_CLUSTER.get())) {
                 breaker.accept(neighborPos, neighborState);
             }
+            tryTransformAmethyst(level, neighborState, dir, neighborPos);
         }
     }
 
@@ -94,12 +95,15 @@ public class BuddingEchoShardBlock extends Block implements IBrokenCrystalsBuddi
         Direction direction = Direction.getRandom(random);
         BlockPos blockPos = pos.relative(direction);
         BlockState blockState = level.getBlockState(blockPos);
+        tryTransformAmethyst(level, blockState, direction, blockPos);
+    }
 
+    private static void tryTransformAmethyst(Level level, BlockState blockState, Direction direction, BlockPos blockPos) {
         if (blockState.is(Blocks.AMETHYST_CLUSTER) && blockState.getValue(AmethystClusterBlock.FACING) == direction) {
             level.setBlockAndUpdate(
                 blockPos, AddonBlocks.ECHO_CLUSTER.get().defaultBlockState()
                     .setValue(EchoClusterBlock.FACING, direction)
-                    .setValue(EchoClusterBlock.WATERLOGGED, false)
+                    .setValue(EchoClusterBlock.WATERLOGGED, blockState.getValue(AmethystClusterBlock.WATERLOGGED))
             );
         }
     }

@@ -1,12 +1,24 @@
 package dev.anvilcraft.pigsplus.init;
 
+import dev.dubhe.anvilcraft.block.Layered4LevelCauldronBlock;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.RegisterCauldronFluidContentEvent;
 
 public class AddonInteractionMaps {
     public static final CauldronInteraction.InteractionMap VOID_ACID = CauldronInteraction.newInteractionMap("void_acid");
+
+    public static void registerFluidContents(RegisterCauldronFluidContentEvent event) {
+        event.register(
+            AddonBlocks.VOID_ACID_CAULDRON.get(),
+            AddonFluids.VOID_ACID.get(),
+            FluidType.BUCKET_VOLUME,
+            Layered4LevelCauldronBlock.LEVEL
+        );
+    }
 
     public static void init() {
         var map = VOID_ACID.map();

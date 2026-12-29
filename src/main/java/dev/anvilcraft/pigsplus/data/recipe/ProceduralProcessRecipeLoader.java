@@ -16,6 +16,7 @@ import dev.dubhe.anvilcraft.recipe.anvil.procedural.ProceduralProcessRecipeBuild
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.BlockCompressRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.BlockProcessingRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.ItemInjectRecipe;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.NotNull;
@@ -74,6 +75,7 @@ public class ProceduralProcessRecipeLoader {
                     .requires(ModItems.EARTH_CORE_SHARD)
                     .resultBlock(ModBlocks.WIP_BLOCK.get())
                     .result(ModItems.EMBER_METAL_INGOT, 7)
+                    .result(Items.CAULDRON)
                     .buildRecipe()
             )
             .result(ModBlocks.EMBER_METAL_BLOCK)

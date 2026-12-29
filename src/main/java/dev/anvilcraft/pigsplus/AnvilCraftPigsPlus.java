@@ -56,6 +56,7 @@ public class AnvilCraftPigsPlus {
         AddonBlockEntities.register();
         modEventBus.addListener(LegacyAnvilDropperMigration::registerAliases);
         modEventBus.addListener(CapabilitiesEventListener::registerCapabilities);
+        modEventBus.addListener(AddonInteractionMaps::registerFluidContents);
         AddonRecipeTypes.register(modEventBus);
         AddonMegastructures.register(modEventBus);
         PigsReformerRequirements.register(modEventBus);

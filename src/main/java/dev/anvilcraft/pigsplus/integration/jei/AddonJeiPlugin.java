@@ -1,6 +1,7 @@
 package dev.anvilcraft.pigsplus.integration.jei;
 
 import dev.anvilcraft.pigsplus.AnvilCraftPigsPlus;
+import dev.anvilcraft.pigsplus.client.gui.screen.ChainSmithingScreen;
 import dev.anvilcraft.pigsplus.init.AddonBlocks;
 import dev.anvilcraft.pigsplus.init.AddonItems;
 import dev.anvilcraft.pigsplus.api.modification.ReformerModification;
@@ -14,6 +15,7 @@ import dev.anvilcraft.pigsplus.integration.jei.category.SoulVineGrowthCategory;
 import dev.anvilcraft.pigsplus.integration.jei.ingredient.ReformerConcept;
 import dev.anvilcraft.pigsplus.integration.jei.ingredient.ReformerConceptHelper;
 import dev.anvilcraft.pigsplus.integration.jei.ingredient.ReformerConceptRenderer;
+import dev.anvilcraft.pigsplus.integration.jei.util.ChainSmithingGuiHandler;
 import dev.anvilcraft.pigsplus.recipe.CelestialReformerRecipe;
 import dev.anvilcraft.pigsplus.recipe.BeamCastingRecipe;
 import dev.anvilcraft.pigsplus.recipe.PrecisionElectromagneticProcessingRecipe;
@@ -24,6 +26,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -67,6 +70,11 @@ public class AddonJeiPlugin implements IModPlugin {
             new ReformerConceptRenderer(),
             ReformerConcept.CODEC
         );
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(ChainSmithingScreen.class, new ChainSmithingGuiHandler());
     }
 
     @Override

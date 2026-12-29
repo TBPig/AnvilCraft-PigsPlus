@@ -1,28 +1,20 @@
 package dev.anvilcraft.pigsplus.block.item;
 
-import dev.anvilcraft.pigsplus.AnvilCraftPigsPlus;
 import dev.dubhe.anvilcraft.block.item.ResinBlockItem;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
-import dev.dubhe.anvilcraft.init.item.ModComponents;
-import dev.dubhe.anvilcraft.item.property.component.SavedEntity;
-import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Function;
 
 public class WeakResinBlockItem extends ResinBlockItem {
     public WeakResinBlockItem(Block block, Properties properties) {
@@ -31,27 +23,19 @@ public class WeakResinBlockItem extends ResinBlockItem {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
         ItemStack stack = context.getItemInHand();
-        if (ResinBlockItem.hasMob(stack)) return super.useOn(context);
-        if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof SpawnerBlockEntity)) return super.useOn(context);
-
-        ItemStack resinBlock = new ItemStack(ModBlocks.RESIN_BLOCK.asItem());
-        InteractionResult result = super.useOn(new UseOnContext(
-            context.getLevel(),
-            context.getPlayer(),
-            context.getHand(),
-            resinBlock,
-            new BlockHitResult(
-                context.getClickLocation(),
-                context.getClickedFace(),
-                context.getClickedPos(),
-                false
-            )
-        ));
-        if (result.consumesAction() && !context.getLevel().isClientSide()) {
-            stack.shrink(1);
+        Player player = context.getPlayer();
+        if (level.isClientSide() || player == null || ResinBlockItem.hasMob(stack)
+            || !(level.getBlockEntity(context.getClickedPos()) instanceof SpawnerBlockEntity)) {
+            return super.useOn(context);
         }
-        return result;
+
+        BlockHitResult hit = new BlockHitResult(
+            context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside()
+        );
+        return captureInResinBlock(level, stack,
+            resinBlock -> super.useOn(new UseOnContext(level, player, context.getHand(), resinBlock, hit)));
     }
 
     public static InteractionResult useEntity(Player player, Entity target, ItemStack stack) {
@@ -72,44 +56,20 @@ public class WeakResinBlockItem extends ResinBlockItem {
 
     @SuppressWarnings("UnusedReturnValue")
     public static ItemStack saveMobInItem(Level level, Mob entity, @Nullable Player player, ItemStack stack) {
-        if (level.isClientSide()) {
-            if (player == null) {
-                AnvilCraftPigsPlus.LOGGER.warn("why a dispenser run saveMobInItem in client side???");
-                return ItemStack.EMPTY;
-            }
-            Item item = stack.getItem();
-            if (item instanceof WeakResinBlockItem item1) {
-                BlockPos blockPos = entity.getOnPos();
-                BlockState blockState = item1.getBlock().defaultBlockState();
-                SoundType soundType = blockState.getSoundType(level, blockPos, player);
-                level.playSound(
-                    player,
-                    blockPos,
-                    item1.getPlaceSound(blockState, level, blockPos, player),
-                    SoundSource.BLOCKS,
-                    (soundType.getVolume() + 1.0f) / 2.0f,
-                    soundType.getPitch() * 0.8f
-                );
-            }
-            return ItemStack.EMPTY;
-        }
-
-        SavedEntity savedEntity = SavedEntity.fromMob(entity);
-
-        stack.shrink(1);
-        ItemStack newStack = new ItemStack(ModBlocks.RESIN_BLOCK.get());
-
-        newStack.set(ModComponents.SAVED_ENTITY, savedEntity);
-        if (entity instanceof Villager villager) {
-            villager.releasePoi(MemoryModuleType.HOME);
-            villager.releasePoi(MemoryModuleType.JOB_SITE);
-            villager.releasePoi(MemoryModuleType.POTENTIAL_JOB_SITE);
-            villager.releasePoi(MemoryModuleType.MEETING_POINT);
-        }
-        entity.remove(Entity.RemovalReason.DISCARDED);
-        if (player != null) player.getInventory().placeItemBackInInventory(newStack);
-        return newStack;
+        return captureInResinBlock(level, stack, resinBlock -> ResinBlockItem.saveMobInItem(level, entity, player, resinBlock));
     }
 
+    private static <T> T captureInResinBlock(Level level, ItemStack stack, Function<ItemStack, T> capture) {
+        ItemStack resinBlock = stack.transmuteCopy(ModBlocks.RESIN_BLOCK.get(), 1);
+        if (level.isClientSide()) return capture.apply(resinBlock);
 
+        // 先腾出最后一块弱树脂占用的物品栏槽位，让捕获结果能放回物品栏。
+        stack.shrink(1);
+        try {
+            return capture.apply(resinBlock);
+        } finally {
+            // 捕获成功时，AnvilCraft 会从传入的物品栈分出一块树脂。
+            if (!resinBlock.isEmpty()) stack.grow(1);
+        }
+    }
 }
