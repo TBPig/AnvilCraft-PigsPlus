@@ -1,101 +1,118 @@
-name: Upload Release Asset
+name: Multi-version release
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 仅试构建，不发布。填写模组版本号（例如 2.18.6）
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pigsplus-release-${{ github.event_name }}-${{ github.event.release.tag_name || inputs.version }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_VERSION: ${{ github.event.release.tag_name || inputs.version }}
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.plan.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/release.py plan
+
   build:
+    needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    permissions:
-      contents: write
-    env:
-      CI_BUILD: 'false'
-      PR_BUILD: 'false'
-      VERSION_TYPE: ${{ github.event.release.prerelease && 'alpha' || 'release' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.targets) }}
+    name: Build Minecraft ${{ matrix.mc }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Read Properties
-        id: properties
-        uses: christian-draeger/read-properties@1.1.1
+      - uses: actions/checkout@v6
         with:
-          path: gradle.properties
-          properties: 'mod_id mod_name java_version mod_version modrinth_id curseforge_id upload'
-
-      - name: Read Minecraft version
-        id: versions
-        run: |
-          version=$(sed -n 's/^minecraft[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' gradle/libs.versions.toml | head -n 1)
-          if [ -z "$version" ]; then
-            echo "Could not read minecraft version from gradle/libs.versions.toml" >&2
-            exit 1
-          fi
-          echo "minecraft=${version}" >> "$GITHUB_OUTPUT"
-
-      - name: Validate release tag
-        env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          MINECRAFT_VERSION: ${{ steps.versions.outputs.minecraft }}
-          MOD_VERSION: ${{ steps.properties.outputs.mod_version }}
-        run: |
-          expected="${MINECRAFT_VERSION}-${MOD_VERSION}"
-          if [[ "$RELEASE_TAG" != "$expected" ]]; then
-            echo "Release tag '${RELEASE_TAG}' must equal '${expected}' (<minecraft_version>-<mod_version>)" >&2
-            exit 1
-          fi
-          echo "Release tag '${RELEASE_TAG}' is valid"
-
-      - name: Setup Java ${{ steps.properties.outputs.java_version }}
-        uses: actions/setup-java@v4
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v5
         with:
           distribution: zulu
-          java-version: ${{ steps.properties.outputs.java_version }}
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
-
-      - name: Build
-        run: ./gradlew build sourcesJar
-
-      - name: Locate archives
-        id: archive
+          java-version: ${{ matrix.java_version }}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build and verify JARs
         env:
-          MOD_ID: ${{ steps.properties.outputs.mod_id }}
-        run: bash .github/scripts/find-archives.sh
-
-      - name: Upload Release Jars
-        uses: softprops/action-gh-release@v2
+          CI_BUILD: 'false'
+          MC: ${{ matrix.mc }}
+          MOD_ID: ${{ matrix.mod_id }}
+        run: |
+          bash gradlew "-Pmod_version=$RELEASE_VERSION" build sourcesJar
+          python3 .github/scripts/release.py stage "$MC" "$MOD_ID"
+      - uses: actions/upload-artifact@v7
         with:
-          files: |
-            ${{ steps.archive.outputs.main_jar }}
-            ${{ steps.archive.outputs.sources_jar }}
+          name: jars-${{ matrix.mc }}
+          path: build/dist/*.jar
+          if-no-files-found: error
+
+  github-release:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: jars-*
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: dist/*.jar
           fail_on_unmatched_files: true
 
-      - name: Publish to Modrinth and CurseForge
-        uses: Kira-NT/mc-publish@v3
-        if: ${{ steps.properties.outputs.upload == 'true' }}
+  mod-sites:
+    needs: [prepare, github-release]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.targets) }}
+    name: Publish Minecraft ${{ matrix.mc }}
+    steps:
+      - uses: actions/download-artifact@v8
+        if: matrix.upload == 'true'
         with:
-          name: "${{ steps.properties.outputs.mod_name }} For NeoForge v${{ steps.archive.outputs.version }}"
-          version: ${{ steps.archive.outputs.version }}
-          version-type: ${{ env.VERSION_TYPE }}
+          name: jars-${{ matrix.mc }}
+          path: dist
+      - uses: Kira-NT/mc-publish@v3
+        if: matrix.upload == 'true'
+        with:
+          name: "${{ matrix.mod_name }} For NeoForge v${{ matrix.mc }}-${{ env.RELEASE_VERSION }}"
+          version: ${{ matrix.mc }}-${{ env.RELEASE_VERSION }}
+          version-type: ${{ github.event.release.prerelease && 'alpha' || 'release' }}
           loaders: neoforge
-          game-versions: ${{ steps.versions.outputs.minecraft }}
-          java: ${{ steps.properties.outputs.java_version }}
+          game-versions: ${{ matrix.mc }}
+          java: ${{ matrix.java_version }}
           changelog: ${{ github.event.release.body }}
-          fail-mode: skip
-
-          modrinth-id: ${{ steps.properties.outputs.modrinth_id }}
+          modrinth-id: ${{ matrix.modrinth_id }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           modrinth-featured: true
-
-          curseforge-id: ${{ steps.properties.outputs.curseforge_id }}
+          curseforge-id: ${{ matrix.curseforge_id }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-
-          files: |
-            ${{ steps.archive.outputs.main_jar }}
+          files: dist/${{ matrix.mod_id }}-neoforge-${{ matrix.mc }}-${{ env.RELEASE_VERSION }}.jar
