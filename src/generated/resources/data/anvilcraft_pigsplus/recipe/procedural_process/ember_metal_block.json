@@ -68,6 +68,9 @@
           {
             "count": 7,
             "id": "anvilcraft:ember_metal_ingot"
+          },
+          {
+            "id": "minecraft:cauldron"
           }
         ]
       },
