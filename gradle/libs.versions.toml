@@ -1,15 +1,15 @@
 [versions]
 minecraft = "1.21.1"
 neoForge = "21.1.238"
-ageratum = "1.0.0"
-anvillib = "2.0.1+snapshot.703"
-anvilcraft = "1.6.0"
+ageratum = "1.0.1+build.231"
+anvillib = "2.0.1+snapshot.832"
+anvilcraft = "1.6.1+build.3416"
 
 curios = "9.5.1+1.21.1"
 jei = "19.70.0.469"
 jade = "15.10.5+neoforge"
 
-modDevGradle = "2.0.140"
+modDevGradle = "2.0.147"
 lombok = "8.7.1"
 
 [libraries]
