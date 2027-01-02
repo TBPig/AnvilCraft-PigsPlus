@@ -6,6 +6,7 @@ import dev.anvilcraft.pigsplus.integration.curios.CuriosCompat;
 import dev.anvilcraft.pigsplus.item.MutedSounds;
 import dev.dubhe.anvilcraft.api.sound.ISoundEventListener;
 import dev.dubhe.anvilcraft.api.sound.SoundHelper;
+import dev.dubhe.anvilcraft.inventory.PocketInventory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -79,8 +80,8 @@ public final class PortableSilencerClientListener implements ISoundEventListener
 
     private void refreshMutedSounds(Player player) {
         Set<Identifier> collected = new HashSet<>();
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            this.collectFrom(player.getInventory().getItem(slot), collected);
+        for (ItemStack stack : PocketInventory.carriedItems(player)) {
+            this.collectFrom(stack, collected);
         }
         for (ItemStack stack : CuriosCompat.getEquippedItems(player)) {
             this.collectFrom(stack, collected);

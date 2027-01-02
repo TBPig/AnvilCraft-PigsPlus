@@ -1,11 +1,15 @@
 package dev.anvilcraft.pigsplus.integration.jei.util;
 
+import dev.dubhe.anvilcraft.integration.jei.util.JeiFluidUtil;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+import java.util.List;
 
 public final class AddonJeiUtil {
     private AddonJeiUtil() {
@@ -46,8 +50,9 @@ public final class AddonJeiUtil {
         Fluid fluid,
         long amount
     ) {
-        return builder.addSlot(RecipeIngredientRole.INPUT, x, y)
-            .setFluidRenderer(amount, false, 16, 16)
-            .add(fluid, amount);
+        return JeiFluidUtil.addFluidSlot(
+            builder, RecipeIngredientRole.INPUT, x, y, 16, 16, amount, false,
+            List.of(new FluidStack(fluid, Math.toIntExact(amount)))
+        );
     }
 }

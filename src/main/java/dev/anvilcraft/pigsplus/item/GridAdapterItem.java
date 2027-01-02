@@ -6,6 +6,7 @@ import dev.anvilcraft.pigsplus.init.AddonMenuTypes;
 import dev.anvilcraft.pigsplus.inventory.GridAdapterMenu;
 import dev.anvilcraft.pigsplus.network.GridAdapterInitPacket;
 import dev.anvilcraft.pigsplus.wireless.GridAdapterManager;
+import dev.dubhe.anvilcraft.api.tooltip.providers.IItemTooltipProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class GridAdapterItem extends Item {
+public class GridAdapterItem extends Item implements IItemTooltipProvider {
     public static final int INPUT_MODE = 1; // kW -> FE
     public static final int OUTPUT_MODE = 2; // FE -> kW
     public static final int DEFAULT_POWER = 16; // 16kW
@@ -128,14 +129,13 @@ public class GridAdapterItem extends Item {
     }
 
     @Override
-    public void appendHoverText(
+    public void appendItemTooltip(
         ItemStack stack,
         TooltipContext context,
         TooltipDisplay display,
         Consumer<Component> tooltipComponents,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
         int mode = getMode(stack);
         String modeKey = mode == OUTPUT_MODE
                          ? "screen.anvilcraft_pigsplus.grid_adapter.output"

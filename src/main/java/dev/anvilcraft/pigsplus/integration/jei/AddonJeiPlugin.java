@@ -1,6 +1,8 @@
 package dev.anvilcraft.pigsplus.integration.jei;
 
 import dev.anvilcraft.pigsplus.AnvilCraftPigsPlus;
+import dev.anvilcraft.pigsplus.client.gui.screen.ChainSmithingScreen;
+import dev.anvilcraft.pigsplus.integration.jei.util.AdjacentSmithingGuiHandler;
 import dev.anvilcraft.pigsplus.init.AddonBlocks;
 import dev.anvilcraft.pigsplus.init.AddonItems;
 import dev.anvilcraft.pigsplus.api.modification.ReformerModification;
@@ -24,6 +26,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -55,6 +58,11 @@ public class AddonJeiPlugin implements IModPlugin {
     @Override
     public Identifier getPluginUid() {
         return AnvilCraftPigsPlus.of("jei_plugin");
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(ChainSmithingScreen.class, new AdjacentSmithingGuiHandler<ChainSmithingScreen>());
     }
 
     @Override

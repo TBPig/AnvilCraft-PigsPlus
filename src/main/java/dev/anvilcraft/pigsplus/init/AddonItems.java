@@ -3,6 +3,7 @@ package dev.anvilcraft.pigsplus.init;
 
 import dev.anvilcraft.lib.v2.registrum.util.entry.ItemEntry;
 import dev.anvilcraft.pigsplus.AnvilCraftPigsPlus;
+import dev.anvilcraft.pigsplus.data.provider.AddonItemModels;
 import dev.anvilcraft.pigsplus.item.BlockBreakerStaffItem;
 import dev.anvilcraft.pigsplus.item.GridAdapterItem;
 import dev.anvilcraft.pigsplus.item.KarakuriComponentItem;
@@ -20,9 +21,6 @@ import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.item.property.component.Eternal;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
 import dev.dubhe.anvilcraft.util.registrater.ModelProviderUtil;
-import net.minecraft.client.data.models.model.ItemModelUtils;
-import net.minecraft.client.data.models.model.ModelTemplates;
-import net.minecraft.client.renderer.item.properties.numeric.CustomModelDataProperty;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
@@ -157,15 +155,7 @@ public class AddonItems {
     public static final ItemEntry<GridAdapterItem> GRID_ADAPTER = REGISTRATE
         .item("grid_adapter", GridAdapterItem::new)
         .properties(properties -> properties.stacksTo(1))
-        .model(() -> (ctx, generator) -> {
-            var input = generator.createFlatItemModel(ctx.get(), ModelTemplates.FLAT_ITEM);
-            var output = generator.createFlatItemModel(ctx.get(), "_out", ModelTemplates.FLAT_ITEM);
-            generator.itemModelOutput.accept(ctx.get(), ItemModelUtils.rangeSelect(
-                new CustomModelDataProperty(0),
-                ItemModelUtils.plainModel(input),
-                ItemModelUtils.override(ItemModelUtils.plainModel(output), GridAdapterItem.OUTPUT_MODE)
-            ));
-        })
+        .model(() -> AddonItemModels::gridAdapter)
         .recipe((ctx, provider) -> ShapedRecipeBuilder.shaped(provider.getItems(), RecipeCategory.MISC, ctx.get())
             .pattern(" D ")
             .pattern("ABA")

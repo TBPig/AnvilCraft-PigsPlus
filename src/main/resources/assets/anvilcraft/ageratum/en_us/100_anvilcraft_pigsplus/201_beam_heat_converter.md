@@ -14,7 +14,7 @@ items:
 
 > Uses a special activation method
 
-- Each cycle (5s) requires receiving a specific laser level; after 2 satisfied cycles, it enters the working phase
+- Each cycle (5s) requires receiving a specific laser level( from 1 to 8 ); after 2 satisfied cycles, it enters the working phase
 - The required laser level can be read with a <ref item="minecraft:comparator"/>
 
 # Heat Collection
