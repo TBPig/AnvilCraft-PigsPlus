@@ -36,13 +36,12 @@ public class ItemLang {
         provider.add("tooltip.anvilcraft_pigsplus.block_breaker_staff.protecting", "Enabled");
         provider.add("tooltip.anvilcraft_pigsplus.block_breaker_staff.not_protecting", "Disabled");
         provider.add("tooltip.anvilcraft_pigsplus.menger_sponge_staff", "Remove a large amount of liquid");
-        provider.add("tooltip.anvilcraft_pigsplus.portable_wireless_charger", "When backpack, it consumes %d kW and generates %d FE/t");
+        provider.add("tooltip.anvilcraft_pigsplus.portable_wireless_charger", "When carried, converts %d kW into %d FE/t");
         provider.add("tooltip.anvilcraft_pigsplus.portable_wireless_charger.configure", "Right-click to configure conversion");
         provider.add(
             "tooltip.anvilcraft_pigsplus.portable_silencer",
-            "While carried in the inventory or a Curios slot, mutes the selected sounds for the holder"
+            "Mutes the selected sounds for the holder"
         );
-        provider.add("tooltip.anvilcraft_pigsplus.portable_silencer.configure", "Right-click to choose muted sounds");
         provider.add("tooltip.anvilcraft_pigsplus.grid_adapter.mode", "Mode: %s");
         provider.add(
             "tooltip.anvilcraft_pigsplus.grid_adapter.use",

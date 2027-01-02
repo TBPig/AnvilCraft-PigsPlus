@@ -4,6 +4,7 @@ import dev.anvilcraft.lib.v2.util.InventoryUtil;
 import dev.anvilcraft.pigsplus.init.AddonDataComponents;
 import dev.anvilcraft.pigsplus.util.BlockBreakerUtil;
 import dev.dubhe.anvilcraft.AnvilCraft;
+import dev.dubhe.anvilcraft.api.tooltip.providers.IItemTooltipProvider;
 import dev.dubhe.anvilcraft.util.AnvilUtil;
 import dev.dubhe.anvilcraft.util.BlockMiningEffect;
 import dev.dubhe.anvilcraft.util.DevourUtil;
@@ -24,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class BlockBreakerStaffItem extends Item {
+public class BlockBreakerStaffItem extends Item implements IItemTooltipProvider {
     public BlockBreakerStaffItem(Properties properties) {
         super(properties.enchantable(1));
     }
@@ -77,14 +78,13 @@ public class BlockBreakerStaffItem extends Item {
     }
 
     @Override
-    public void appendHoverText(
+    public void appendItemTooltip(
         ItemStack stack,
         TooltipContext context,
         TooltipDisplay display,
         Consumer<Component> tooltipComponents,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
         tooltipComponents.accept(Component.translatable(
             "tooltip.anvilcraft_pigsplus.block_breaker_staff",
             Component.keybind("key.anvilcraft.switch_tool_mode")

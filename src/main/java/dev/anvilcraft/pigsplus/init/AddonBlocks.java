@@ -31,6 +31,7 @@ import dev.anvilcraft.pigsplus.block.item.ElectricEnchantingTableBlockItem;
 import dev.anvilcraft.pigsplus.block.item.LogicAlloyBlockItem;
 import dev.anvilcraft.pigsplus.block.item.WeakResinBlockItem;
 import dev.anvilcraft.pigsplus.block.item.WirelessTransmitterBlockItem;
+import dev.anvilcraft.pigsplus.data.provider.AddonItemModels;
 import dev.dubhe.anvilcraft.item.block.ChuteBlockItem;
 import dev.dubhe.anvilcraft.data.AnvilCraftDatagen;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
@@ -39,8 +40,6 @@ import dev.dubhe.anvilcraft.init.item.ModItemTags;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
 import dev.dubhe.anvilcraft.util.registrater.ModelProviderUtil;
-import net.minecraft.client.color.item.Constant;
-import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
@@ -168,9 +167,7 @@ public class AddonBlocks {
         .properties(p -> p.noOcclusion().isValidSpawn(Blocks::never))
         .blockstate(DataGenUtil::noExtraModelOrState)
         .item()
-        .model(() -> (ctx, generator) -> generator.itemModelOutput.accept(ctx.get(), ItemModelUtils.tintedModel(
-            AnvilCraftPigsPlus.of("block/brass_sink"), new Constant(0x3F76E4)
-        )))
+        .model(() -> AddonItemModels::brassSink)
         .build()
         .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL)
         .recipe((ctx, provider) -> ShapedRecipeBuilder.shaped(provider.getItems(), RecipeCategory.DECORATIONS, ctx.get())
