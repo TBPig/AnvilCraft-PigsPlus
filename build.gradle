@@ -13,12 +13,20 @@ else {
     if (System.getenv("PR_BUILD") != 'false') buildType = 'pr'
     buildNumber = System.getenv("GITHUB_RUN_NUMBER")
 }
+def rawVersion
 def envVersion = System.getenv("GITHUB_REF")
 if (envVersion != null && envVersion.startsWith("refs/tags/")) {
-    version = envVersion.substring(envVersion.lastIndexOf('/') + 1)
+    rawVersion = envVersion.substring(envVersion.lastIndexOf('/') + 1)
 } else {
-    version = "${mod_version}" + (buildNumber != null ? "+${buildType}.${buildNumber}" : "")
+    rawVersion = "${mod_version}" + (buildNumber != null ? "+${buildType}.${buildNumber}" : "")
 }
+def mcPrefix = "${libs.versions.minecraft.get()}-"
+if (rawVersion.startsWith(mcPrefix)) {
+    rawVersion = rawVersion.substring(mcPrefix.length())
+} else if (rawVersion.startsWith("v") && rawVersion.length() > 1 && Character.isDigit(rawVersion.charAt(1))) {
+    rawVersion = rawVersion.substring(1)
+}
+version = rawVersion
 group = maven_group
 
 apply from: "$rootDir/gradle/scripts/moddevgradle.gradle"
